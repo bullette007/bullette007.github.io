@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+  --bg: #eef3f8; --card: #fff; --line: #cbd6e2; --text: #172334; --muted: #526579;
+  --blue: #1769aa; --purple: #7048c8; --orange: #a95000;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #08111f; --card: #101c2d; --line: #2a3b52; --text: #edf4ff; --muted: #a8b9ce;
+  --blue: #75baff; --purple: #bb9aff; --orange: #ffad57;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: clamp(12px, 2.5vw, 30px);
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, "Segoe UI", sans-serif;
+}
+.app { max-width: 1320px; margin: auto; }
+header, .buttons, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+header { justify-content: space-between; margin: 0 0 16px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); letter-spacing: -.04em; }
+h2 { font-size: 1.16rem; }
+h3 { font-size: 1.03rem; }
+.hint, .panel-head p, .foot { color: var(--muted); }
+.hint { font-size: .92rem; }
+.eyebrow { color: var(--purple); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+button, select, input { font: inherit; }
+button, select {
+  padding: 7px 11px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover, button[aria-pressed="true"] { border-color: var(--purple); color: var(--purple); }
+button[aria-pressed="true"] { background: color-mix(in srgb, var(--purple) 12%, var(--card)); }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+input { accent-color: var(--purple); }
+input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; margin: 0 6px 2px 0; }
+input[type="range"] { width: 100%; height: 26px; margin: 0; }
+output { color: var(--purple); font-weight: 650; white-space: nowrap; }
+.tabs, .visuals, .probing-visuals, .controls, .reciprocal, .metrics { margin-bottom: 14px; }
+.card, .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.card { padding: 13px 15px; }
+.controls { display: grid; gap: 9px; }
+summary { cursor: pointer; }
+details.controls p { margin-top: 9px; }
+.sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; }
+.sliders label { display: grid; grid-template-columns: 1fr auto; gap: 0 5px; align-items: baseline; }
+.sliders input { grid-column: 1 / -1; }
+.select-label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select { max-width: 100%; }
+.visuals, .probing-visuals, .metrics { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.probing-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 920px; }
+.panel { min-width: 0; display: flex; flex-direction: column; }
+@supports (grid-template-rows: subgrid) {
+  .panel { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+}
+.panel-head { padding: 11px 14px; border-bottom: 1px solid var(--line); flex: 1; }
+.panel-head p, .foot { font-size: .87rem; }
+.foot { padding: 8px 12px; min-height: 2.5em; }
+.raster { position: relative; background: #070b14; }
+canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
+#projector, #camera { cursor: crosshair; touch-action: none; }
+.marker {
+  position: absolute; pointer-events: none; z-index: 1; border: 2px solid #ffad57;
+  box-shadow: 0 0 0 1px #172334; min-width: 3px; min-height: 3px;
+}
+.brush-marker { border-color: #75baff; }
+.reciprocal { max-width: 650px; }
+.reciprocal canvas { width: min(100%, 480px); margin: 10px 0; }
+.legend { gap: 16px; margin-bottom: 6px; }
+.legend span::before { content: ''; display: inline-block; background: var(--swatch); width: .8em; height: .8em; margin-right: .45em; border-radius: 2px; }
+.shared { --swatch: #bb9aff; }
+.positive { --swatch: #75baff; }
+.negative { --swatch: #ffad57; }
+.metric strong { display: block; color: var(--purple); font: 700 clamp(1rem, 2.6vw, 1.65rem) ui-monospace, Consolas, monospace; }
+.metric span { font-size: .85rem; }
+.scaling { margin-top: -5px; }
+.formula { font-family: ui-monospace, Consolas, monospace; color: var(--purple); }
+.scene-overview figure { margin: 10px 0 0; }
+.scene-overview figure a { display: block; width: fit-content; }
+.scene-overview img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.scene-overview figcaption { margin-top: 7px; }
+@media (max-width: 675px) {
+  .visuals, .probing-visuals { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visuals .panel:last-child { grid-column: 1 / -1; width: min(100%, 380px); }
+  .panel-head { padding: 8px; }
+  .foot { padding: 6px 8px; }
+  .metric { padding: 8px; }
+  .metrics { gap: 6px; }
+  .metric span { font-size: .75rem; }
+}

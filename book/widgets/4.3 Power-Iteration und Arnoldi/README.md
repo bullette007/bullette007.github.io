@@ -1,0 +1,16 @@
+# 4.3 · Von der Potenziteration zu Arnoldi
+
+`index.html` direkt im Browser öffnen. Das HTML-Widget läuft offline und ohne externe Bibliotheken. Wie der LCD/CMD-Sandkasten startet es auf Englisch und im Dunkelmodus. `?lang=de` öffnet die deutsche Ansicht, `?mode=arnoldi` direkt den zweiten Teil, `?dim=3` die räumliche Ansicht und `?theme=light` den Hellmodus. `?mode=rank2` öffnet direkt den 3D-Rang-2-Vergleich, `?eigenvalues=true` blendet die Eigenwerte ein.
+
+## Lernweg
+
+1. **Potenziteration:** Erst den Matrix-Vektor-Schritt, dann die Normierung durchklicken. Die Normierung bringt den Pfeil auf Länge 1, seine Richtung ändert sich dabei nicht. Bei einem Eigenwertverhältnis nahe 1 dreht sich der Pfeil nur langsam zur dominanten Eigenrichtung.
+2. **Arnoldi:** Mit derselben Matrix und demselben Startvektor beginnen. Zuerst erscheint derselbe Matrix-Vektor-Schritt. Violett ist der schon bekannte Anteil entlang eines Basisvektors, grün der senkrechte Rest. Arnoldi normiert den Rest und behält ihn zusätzlich zur bisherigen Basis. Im zweiten Durchlauf werden beide Basisanteile einzeln abgezogen. In 2D bleibt dann nichts übrig.
+3. **In 2D ausprobieren:** Vorhersagen, was bei Startwinkel 0° passiert, und dann nachsehen. Was ändert sich, wenn das Eigenwertverhältnis genau 1 ist? In beiden Fällen ist der erste Arnoldi-Rest schon null.
+4. **In 3D weitergehen:** In beiden Modi kommt die Eigenrichtung e₃ mit λ₃ = 0,18 hinzu. Mit den Standardwerten zieht Arnoldi in der zweiten Iteration die Anteile entlang q₁ und q₂ ab. Der Rest steht senkrecht auf der blauen Ebene und wird zu q₃ normiert. In der dritten Iteration sind alle drei Richtungen schon vorhanden. Bei Startneigung 0° bleibt der Startvektor in der e₁/e₂-Ebene und Arnoldi findet keinen dritten Basisvektor. Am Diagramm ziehen oder die Regler unter **3D-Ansicht einstellen** verwenden, um die Perspektive zu ändern. Die Winkel auf dem Bildschirm sind projiziert; die Skalarprodukte beziehen sich auf die echten 3D-Vektoren.
+
+5. **Rang-2-Vergleich:** Die Einheitskugel zeigt die Länge 1. **Eigenwerte** blendet die goldenen Pfeile `Aeᵢ = λᵢeᵢ` und ihre numerischen Längen ein. Im Vergleich erst die Projektion des Testvektors inspizieren und dann mit **Weiter** das volle Ergebnis `Ax`, die Näherung `(AQ₂)Q₂ᵀx` und ihren Differenzpfeil vergleichen. Liegt `x` im gelernten Unterraum, fallen beide Ergebnisse zusammen. Steht `x` senkrecht darauf, ist nur die Näherung null. Die Vergleichsnäherung verwendet die Arnoldi-Basis. Falls Arnoldi nur einen Basisvektor findet, zeigt das Widget eine Rang-1-Näherung an.
+
+Die feste Pfeilskala gilt für alle Schritte einer Ansicht. Das Modell verwendet eine symmetrische 2×2- bzw. 3×3-Matrix mit positiven Eigenwerten und festen Eigenrichtungen. Der Regler ändert λ₂/λ₁. Bei Arnoldi wird modifiziertes Gram–Schmidt gezeigt: Jede Projektion wird aus dem Rest der vorherigen Subtraktion berechnet. Die Vektorliste zeigt die ursprünglichen Koordinaten unabhängig von der Kameraposition.
+
+Die Einbettung in [`04_LightTransportAnalysis.md`](../../04_LightTransportAnalysis.md) folgt direkt auf die Definition des Krylov-Unterraums. Im lokalen Notebook verwendet sie den üblichen Widget-Server auf Port 8000; im Jupyter Book lädt sie die Datei relativ zur Kapitelseite.

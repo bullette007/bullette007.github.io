@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lichttransportmatrix · Baukasten</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="transport-data.js"></script>
+  <script defer src="transport.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <p class="eyebrow">Computational Imaging · Kapitel 4</p>
+      <h1>Lichttransportmatrix · Baukasten</h1>
+      <p class="hint">Eine gerenderte Szene, zwei Experimente mit derselben Matrix <b>T</b>.</p>
+    </div>
+    <button id="theme" type="button">Helles Farbschema</button>
+  </header>
+
+  <p class="card" id="loading" role="status">Lade und entpacke die Lichttransportmatrix …</p>
+  <noscript>Dieses Widget benötigt JavaScript.</noscript>
+  <main id="widget" hidden>
+    <nav class="buttons tabs" aria-label="Experimente">
+      <button type="button" data-view="relighting" aria-controls="relighting" aria-pressed="true">4.1 · Lichttransport</button>
+      <button type="button" data-view="probing" aria-controls="probing" aria-pressed="false">4.2 · Probing</button>
+    </nav>
+
+    <section id="relighting" aria-labelledby="lighting-title">
+      <details class="card controls scene-overview" id="scene-overview">
+        <summary><strong>Szene und Materialien ansehen</strong></summary>
+        <figure>
+          <a href="szene.svg" target="_blank" rel="noopener">
+            <img src="szene.svg" width="1376" height="855" loading="lazy" alt="Annotierte Kameraansicht: matte Streifentafel links, satiniertes Glas vor der unteren Tafelhälfte, ideal glatter Spiegel rechts, farbige Seitenwände und matte Blöcke im Vordergrund.">
+          </a>
+          <figcaption class="hint">Hochaufgelöster Render derselben Szene bei Vollprojektion. Die Grafik lässt sich anklicken und separat öffnen.</figcaption>
+        </figure>
+      </details>
+      <div class="card controls">
+        <h2 id="lighting-title">Beleuchtungsmuster malen</h2>
+        <div class="buttons" aria-label="Beleuchtungsvorlagen">
+          <button type="button" data-pattern="white">Alles an</button>
+          <button type="button" data-pattern="black">Alles aus</button>
+          <button type="button" data-pattern="checker">Schachbrett</button>
+          <button type="button" data-pattern="stripes">Streifen</button>
+        </div>
+        <div class="sliders">
+          <label>Pinselwert <output id="ink-value" for="ink">1</output><input type="range" id="ink" min="0" max="1" step="0.05" value="1"></label>
+          <label>Radius <output id="radius-value" for="radius">1 px</output><input type="range" id="radius" min="0" max="5" step="1" value="1"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="overlay"> Transportzeile über das Projektorbild legen</label>
+      </div>
+
+      <div class="visuals">
+        <article class="panel">
+          <div class="panel-head"><h3>Projektor <var>p</var></h3><p>Malen durch Ziehen; Rechtsklick löscht. Pfeiltasten bewegen den Pinsel, Leertaste malt.</p></div>
+          <div class="raster" id="projector-frame">
+            <canvas id="projector" tabindex="0" aria-label="Projektorpixel malen"></canvas>
+            <div class="marker brush-marker" id="brush-marker" hidden></div>
+          </div>
+          <p class="foot" id="pattern-info"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Kamera <var>i</var> = <b>T</b><var>p</var></h3><p>Pixel anklicken oder mit den Pfeiltasten auswählen.</p></div>
+          <div class="raster" id="camera-frame">
+            <canvas id="camera" tabindex="0" aria-label="Kamerapixel auswählen"></canvas>
+            <div class="marker" id="camera-marker"></div>
+          </div>
+          <p class="foot" id="camera-info" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Transportzeile <b>T</b>[<var>m</var>, :]</h3><p>Welche Projektorpixel erreichen das gewählte Kamerapixel? Helligkeit relativ zum stärksten Beitrag der Zeile.</p></div>
+          <div class="raster">
+            <canvas id="support" role="img" aria-label="Beitragskarte auf dem Projektorraster"></canvas>
+            <div class="marker" id="support-marker"></div>
+          </div>
+          <p class="foot" id="support-info"></p>
+        </article>
+      </div>
+
+      <div class="card controls">
+        <h3>Beispielpixel</h3>
+        <div id="examples" class="buttons"></div>
+        <p class="hint">Der orange Rahmen steht in Kamera und Beitragskarte an derselben Rasterposition. Die Zeile gehört zum gewählten Kamerapixel und bleibt beim Malen unverändert.</p>
+        <p class="hint">Auch der glatte Spiegel kann Licht auf der Diagonale beitragen: Licht kann über den Spiegel auf ein Objekt fallen und über denselben Spiegel zur Kamera zurückkehren.</p>
+        <label class="check"><input type="checkbox" id="reciprocity-toggle" aria-controls="reciprocity"> Reziprozität: <b>T</b> und <b>T</b><sup>T</sup> überlagern</label>
+      </div>
+      <article class="card reciprocal" id="reciprocity" hidden>
+        <h3>Vertauschte Kamera- und Projektorkanäle</h3>
+        <p class="hint">Zeilen: Kamera · Spalten: Projektor. Vier aufeinanderfolgende Rasterindizes pro Achse, logarithmische Helligkeit.</p>
+        <canvas id="matrix-view" role="img" aria-label="Farbige Überlagerung von T mit seiner Transponierten"></canvas>
+        <div class="legend"><span class="shared">Gemeinsam</span><span class="positive">Mehr in T</span><span class="negative">Mehr in Tᵀ</span></div>
+        <p id="reciprocity-info" class="hint"></p>
+      </article>
+      <div class="metrics">
+        <div class="card metric"><strong id="exposures"></strong><span>Einzelbilder bei optischer Messung</span></div>
+        <div class="card metric"><strong id="elements"></strong><span>Kamera-Projektor-Paare · je RGB</span></div>
+        <div class="card metric"><strong id="capture-time"></strong><span>Aufnahmezeit bei 30 Hz</span></div>
+      </div>
+      <p class="hint scaling">Zum Vergleich: Je 1 MP → 10¹² Paare · rund 9,3 Stunden bei 30 Hz · 1 TB bei 1 Byte pro Paar.</p>
+    </section>
+
+    <section id="probing" aria-labelledby="probing-title" hidden>
+      <div class="card controls">
+        <h2 id="probing-title">Probing-Matrix Π wählen</h2>
+        <p class="formula">i[m,c] = Σ<sub>n</sub> T[m,n,c] · Π[m,n]</p>
+        <label class="select-label">Probing <select id="probe-mode"></select></label>
+        <div class="buttons operands" id="operands" hidden>
+          <label class="select-label">A <select id="probe-a"></select></label>
+          <label class="select-label">B <select id="probe-b"></select></label>
+        </div>
+        <div class="sliders" id="offset-control" hidden>
+          <label><span>Horizontaler Versatz <var>w</var></span> <output id="offset-value" for="offset">1 px</output><input type="range" id="offset" min="1" max="8" value="1"></label>
+        </div>
+        <div id="random-controls" hidden>
+          <div class="sliders">
+            <label><span>Wahrscheinlichkeit <var>p</var></span> <output id="probability-value" for="probability"></output><input type="range" id="probability" min="0.05" max="0.95" step="0.05" value="0.25"></label>
+            <label><span>Messungen <var>K</var></span> <output id="samples-value" for="samples"></output><input type="range" id="samples" min="1" max="512" value="64"></label>
+          </div>
+          <div class="buttons"><button id="reseed" type="button">Neue Zufallsmuster</button><span id="gain" class="formula"></span></div>
+        </div>
+        <p class="hint" id="probe-description"></p>
+      </div>
+      <div class="probing-visuals">
+        <article class="panel">
+          <div class="panel-head"><h3>Π · 10 × 10 Ausschnitt</h3><p>Zehn benachbarte Pixel aus derselben Rasterzeile · Kamera ↓ / Projektor →</p></div>
+          <div class="raster"><canvas id="probe-matrix" role="img" aria-label="Ausschnitt der verwendeten Probing-Matrix"></canvas></div>
+          <p class="foot" id="probe-scale"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Resultierendes Kamerabild</h3><p id="result-caption"></p></div>
+          <div class="raster"><canvas id="probe-result" role="img" aria-label="Ergebnis des gewählten Probings"></canvas></div>
+          <p class="foot" id="probe-reference"></p>
+        </article>
+      </div>
+      <details class="card controls">
+        <summary>Was bedeuten die Gewichte?</summary>
+        <p>Die Diagonale bevorzugt gleich registrierte Pixel. Sie enthält auch Rückstreuung und kann Mehrfachreflexionen enthalten. Die Nebendiagonale wählt einen horizontalen Abstand <var>w</var> ohne Zeilenumbruch.</p>
+        <p>Bernoulli direkt: Π = Σ<sub>k</sub> p<sub>k</sub>p<sub>k</sub><sup>T</sup> / (Kp). Im Mittel hat die Diagonale Gewicht 1 und der Rest Gewicht <var>p</var>. Bernoulli Komplement: Π = Σ<sub>k</sub> (1−p<sub>k</sub>)p<sub>k</sub><sup>T</sup> / (Kp(1−p)). Die Diagonale ist exakt null, die übrigen Gewichte liegen im Mittel bei 1.</p>
+        <p>Die Zufallsprobe ist endlich: Vergleiche kleines <var>p</var> bei kleinem und großem <var>K</var>. Für eine Differenz werden dieselben Zufallsmuster in beiden Operanden verwendet.</p>
+      </details>
+    </section>
+  </main>
+</div>
+</body>
+</html>

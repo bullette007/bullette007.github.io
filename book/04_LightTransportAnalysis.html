@@ -230,6 +230,7 @@
 <li class="toctree-l1"><a class="reference internal" href="10_SpectralSnapshotImaging.html">Coded Aperture Spectral Snapshot Imaging</a></li>
 <li class="toctree-l1"><a class="reference internal" href="11_TimeOfFlightImaging.html">Time-Of-Flight Imaging</a></li>
 <li class="toctree-l1"><a class="reference internal" href="12_End2End.html">End-to-End Optimization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="widgets.html">Interactive Widgets</a></li>
 </ul>
 
     </div>
@@ -400,12 +401,16 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#krylov-subspace-methods">Krylov subspace methods</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#from-power-iteration-to-arnoldi">From power iteration to Arnoldi</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-vector-multiplication-for-arbitrary-vectors">Optical matrix-vector multiplication for arbitrary vectors</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-of-transport-matrix">Symmetry of transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#enforcing-symmetry-for-mathbf-t">Enforcing symmetry for <span class="math notranslate nohighlight">\(\mathbf{T}\)</span></a></li>
 </ul>
 </li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#low-rank-approximation-of-mathbf-t-via-optical-arnoldi">Low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> via optical Arnoldi</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#low-rank-approximation-of-mathbf-t-via-optical-arnoldi">Low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> via optical Arnoldi</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#what-do-the-two-factors-store">What do the two factors store?</a></li>
+</ul>
+</li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-inversion-via-gmres">Optical matrix inversion via GMRES</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#example-experiments">Example experiments</a></li>
 </ul>
@@ -429,6 +434,12 @@
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#only-indirect-light-transport">Only indirect light transport</a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-application-scanning-free-brdf-approximation">Example application: Scanning-free BRDF approximation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-brdf">What is a BRDF?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-brdfs">Example BRDFs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#experimental-results">Experimental results</a></li>
 </ul>
 </li>
 </ul>
@@ -487,9 +498,11 @@
 <h3>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h3>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<div class="output text_html"><iframe id="ci-stepper-126713c9775d47d38e3885b840e94696" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fdesk_lightsources_example_&amp;start=1&amp;end=5&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-126713c9775d47d38e3885b840e94696");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
+<div class="output text_html"><iframe id="ci-stepper-966dd2eb005942da9ca6dc7e673ae8e2" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fdesk_lightsources_example_&amp;start=1&amp;end=5&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-966dd2eb005942da9ca6dc7e673ae8e2");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
 </div>
 <p>(Several images in this chapter are kindly provided by Matthew O’Toole).</p>
+<p><strong>Concept test</strong></p>
+<p>Light transport matrix.</p>
 <p>In this sense, the element <span class="math notranslate nohighlight">\(T[m,n]\)</span> of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> encodes the contribution of light source (i.e., projector pixel) <span class="math notranslate nohighlight">\(n\)</span> to camera pixel <span class="math notranslate nohighlight">\(m\)</span>.</p>
 <p>Unfortunately, the matrix <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> is too large to measure and handle digitally for many practically relevant applications.</p>
 </section>
@@ -621,13 +634,34 @@
 <p>Krylov subspace methods represent a powerful family of algorithms for analyzing large sparse matrices <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> whose shape can be square or rectangular. All they need is to perform multiplications with <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> and sometimes with its transpose <span class="math notranslate nohighlight">\(\mathbf{T}\transp\)</span>.
 <br>
 Before we introduce the actual algorithms, we cover some prerequisites.</p>
-<p>The Krylov subspace of dimension <span class="math notranslate nohighlight">\(k\)</span> is the span of vectors produced after <span class="math notranslate nohighlight">\(k\)</span> steps via power iteration, i.e.:</p>
+<p>The <span class="math notranslate nohighlight">\(k\)</span>-th Krylov subspace is spanned by the starting vector and its first <span class="math notranslate nohighlight">\(k-1\)</span> matrix products. Its dimension is at most <span class="math notranslate nohighlight">\(k\)</span>:</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
-   \left( \mathbf{p}_1 , \mathbf{p}_2 = \mathbf{Tp}, \mathbf{p}_3 = \mathbf{T}^2 \mathbf{p}_1 , \ldots , \mathbf{p}_{k+1} = \mathbf{T}^k \mathbf{p}_1 \right) \,.
+   \mathcal{K}_k(\mathbf{T}, \mathbf{p}_1) = \operatorname{span}\left(\mathbf{p}_1, \mathbf{T}\mathbf{p}_1, \ldots, \mathbf{T}^{k-1}\mathbf{p}_1\right)\,.
 \end{align}\)</span></p>
+<section id="from-power-iteration-to-arnoldi">
+<h4>From power iteration to Arnoldi<a class="headerlink" href="#from-power-iteration-to-arnoldi" title="Link to this heading">#</a></h4>
+<p><strong>Predict:</strong> Both methods start with the same vector and the same matrix product. After normalization, which direction does power iteration keep, and which direction does Arnoldi add to its basis?</p>
+<div class="cell tag_remove-input docutils container">
+<div class="cell_output docutils container">
+<div class="output text_html">
+        <iframe
+            width="100%"
+            height="870"
+            src="widgets/4.3%20Power-Iteration%20und%20Arnoldi/index.html"
+            frameborder="0"
+            allowfullscreen
+            title="From power iteration to Arnoldi"
+        ></iframe>
+        </div></div>
+</div>
+<p><strong>Observe and explain:</strong> Compare the two normalization steps. Then set the starting angle to <span class="math notranslate nohighlight">\(0^\circ\)</span>. Why does Arnoldi stop without adding a second basis vector?</p>
+<p><strong>Extend to 3D:</strong> Switch to 3D and set the starting angle back to <span class="math notranslate nohighlight">\(55^\circ\)</span>. In the second Arnoldi iteration, what happens to the green remainder after subtracting the components along both <span class="math notranslate nohighlight">\(\mathbf{q}_1\)</span> and <span class="math notranslate nohighlight">\(\mathbf{q}_2\)</span>? Rotate the view to check. Then set the starting tilt to <span class="math notranslate nohighlight">\(0^\circ\)</span>: does the third basis vector still appear?</p>
+</section>
 <section id="optical-matrix-vector-multiplication-for-arbitrary-vectors">
 <h4>Optical matrix-vector multiplication for arbitrary vectors<a class="headerlink" href="#optical-matrix-vector-multiplication-for-arbitrary-vectors" title="Link to this heading">#</a></h4>
 <p>Krylov subspace methods require to compute products with <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> for arbitrary vectors <span class="math notranslate nohighlight">\(\mathbf{p}\)</span>, which may also contain negative values.</p>
+<p><strong>Concept test</strong></p>
+<p>Optical multiplication with signed patterns.</p>
 <p>For this purpose, we express <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> as the difference between two non-negative vectors <span class="math notranslate nohighlight">\(\mathbf{p}^+\)</span> and <span class="math notranslate nohighlight">\(\mathbf{p}^-\)</span>:</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
    \mathbf{p} &amp;= \mathbf{p}^+ - \mathbf{p}^- \\
@@ -644,17 +678,16 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <p>By using a coaxial camera-projector arrangement and equal resolutions for both components, the symmetry of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> can be guaranteed due to Helmholtz reciprocity (see the following figure).</p>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<div class="output text_html"><iframe id="ci-stepper-77b280a6565c4dae97829586518ac867" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fsymmetric_transport_matrix_&amp;start=1&amp;end=7&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-77b280a6565c4dae97829586518ac867");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
+<div class="output text_html"><iframe id="ci-stepper-51f03f2325ab42ea9980b6209c18d176" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fsymmetric_transport_matrix_&amp;start=1&amp;end=7&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-51f03f2325ab42ea9980b6209c18d176");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
 </div>
 </section>
 </section>
 <section id="low-rank-approximation-of-mathbf-t-via-optical-arnoldi">
 <h4>Low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> via optical Arnoldi<a class="headerlink" href="#low-rank-approximation-of-mathbf-t-via-optical-arnoldi" title="Link to this heading">#</a></h4>
-<p>In its <span class="math notranslate nohighlight">\(k\)</span>-th iteration, the Arnoldi method allows to calculate the top <span class="math notranslate nohighlight">\(k\)</span> eigenvectors (or singular vectors) of a matrix.</p>
-<p>It calculates a sequence of orthogonal vectors <span class="math notranslate nohighlight">\(\mathbf{p}_1, \ldots, \mathbf{p}_k\)</span> whose span is an approximation of the span of the top <span class="math notranslate nohighlight">\(k\)</span> eigenvectors of the matrix under investigation.</p>
-<p>The accuracy of the approximation increases with <span class="math notranslate nohighlight">\(k\)</span>.</p>
+<p>Arnoldi builds an orthonormal basis of the Krylov subspace. Here, the basis vectors <span class="math notranslate nohighlight">\(\mathbf{p}_1,\ldots,\mathbf{p}_k\)</span> are illumination patterns. They are generally not eigenvectors of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> themselves.</p>
+<p>The low-rank approximation is accurate when this subspace captures the illumination directions in which <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> has a strong effect. Adding basis vectors enlarges the space of illuminations that the approximation reproduces exactly.</p>
 <p><span class="math notranslate nohighlight">\(\mathbf{Function}\, \mathrm{opticalSymmetricArnoldi}(\mathtt{camera},\, \mathtt{projector})\)</span><br><br>
-<span class="math notranslate nohighlight">\(\quad \mathbf{p}_1 \leftarrow \text{ non-zero random vector}\)</span><br>
+<span class="math notranslate nohighlight">\(\quad \mathbf{p}_1 \leftarrow \text{ random unit vector}\)</span><br>
 <span class="math notranslate nohighlight">\(\quad \mathbf{for}\, k \in [1,\ldots,K]:\)</span><br>
 <span class="math notranslate nohighlight">\(\qquad \mathtt{projector}.\text{project}(\mathbf{p}^+_k)\)</span><br>
 <span class="math notranslate nohighlight">\(\qquad \mathbf{i}^+_k \leftarrow \mathtt{camera}.\text{acquireImage}()\)</span><br>
@@ -668,15 +701,24 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
   \text{ortho}(\mathbf{p}_1, \ldots ,\mathbf{p}_k,\mathbf{i}_k) = \mathbf{i}_k - \mathbf{P}\left( \mathbf{P}\transp \mathbf{P} \right)^{-1}  \mathbf{P}\transp \mathbf{i}_k
 \end{align}\)</span></p>
-<p>The Arnoldi algorithm constructs an orthogonal basis <span class="math notranslate nohighlight">\(\left[ \mathbf{p}_1 \cdots \mathbf{p}_K  \right]\)</span> for the subspace of illumination vectors and a basis <span class="math notranslate nohighlight">\(\left[ \mathbf{i}_1 \cdots \mathbf{i}_{K} \right]\)</span> for the subspace of acquired images. The product <span class="math notranslate nohighlight">\(\left[ \mathbf{i}_1 \cdots \mathbf{i}_{K} \right] \left[ \mathbf{p}_1 \cdots \mathbf{p}_K  \right]\transp\)</span> is a low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span>.</p>
-<p>In order to synthetically relight the scene with an arbitrary illumination <span class="math notranslate nohighlight">\(\mathbf{p}\)</span>, the following expression has to be evaluated:</p>
+<section id="what-do-the-two-factors-store">
+<h5>What do the two factors store?<a class="headerlink" href="#what-do-the-two-factors-store" title="Link to this heading">#</a></h5>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathbf{P}_k=[\mathbf{p}_1\ \cdots\ \mathbf{p}_k]\)</span> stores the learned <strong>illumination patterns</strong>. Its columns are orthonormal.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathbf{I}_k=[\mathbf{i}_1\ \cdots\ \mathbf{i}_k]=\mathbf{T}\mathbf{P}_k\)</span> stores the matching <strong>camera responses</strong>. Column <span class="math notranslate nohighlight">\(j\)</span> is the image <span class="math notranslate nohighlight">\(\mathbf{i}_j=\mathbf{T}\mathbf{p}_j\)</span> measured for pattern <span class="math notranslate nohighlight">\(\mathbf{p}_j\)</span>. These responses are stored without orthonormalizing them.</p></li>
+</ul>
+<p>For a requested illumination <span class="math notranslate nohighlight">\(\mathbf{p}\)</span>, <strong><span class="math notranslate nohighlight">\(\mathbf{P}_k\transp\)</span> reads off the weights, and <span class="math notranslate nohighlight">\(\mathbf{I}_k\)</span> mixes the stored camera responses using those same weights</strong>:</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
-   \mathbf{Tp} \approx \left[ \mathbf{i}_1 \cdots \mathbf{i}_{K} \right] \left[ \mathbf{p}_1 \cdots \mathbf{p}_K  \right]\transp \mathbf{p} \,.
+   \mathbf{c} &amp;= \mathbf{P}_k\transp\mathbf{p}, \qquad c_j = \mathbf{p}_j\transp\mathbf{p}, \\
+   \mathbf{T}\mathbf{p} &amp;\approx \mathbf{I}_k\mathbf{c} = \sum_{j=1}^k c_j\mathbf{i}_j.
 \end{align}\)</span></p>
+<p>The weights describe the projection of <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> onto the learned illumination subspace. By linearity, mixing the camera responses gives exactly the image of that projected illumination. Since the result is a combination of only <span class="math notranslate nohighlight">\(k\)</span> stored images, <span class="math notranslate nohighlight">\(\mathbf{I}_k\mathbf{P}_k\transp\)</span> has rank at most <span class="math notranslate nohighlight">\(k\)</span>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If this equation is successively evaluated from right to left, at no time a matrix larger than <span class="math notranslate nohighlight">\(K \times N\)</span> has to be kept in memory.</p>
+<p>Try <strong>3D → Rank-2 comparison</strong> in the widget above. The blue basis vectors play the role of the illumination patterns; their images under <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> play the role of the stored camera responses. Compare a test vector in the learned subspace with one perpendicular to it.</p>
+<p>Evaluating the factors from right to left avoids forming the full light transport matrix.</p>
 </div>
+</section>
 </section>
 <section id="optical-matrix-inversion-via-gmres">
 <h4>Optical matrix inversion via GMRES<a class="headerlink" href="#optical-matrix-inversion-via-gmres" title="Link to this heading">#</a></h4>
@@ -834,11 +876,44 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <section id="only-indirect-light-transport">
 <h4>Only indirect light transport<a class="headerlink" href="#only-indirect-light-transport" title="Link to this heading">#</a></h4>
 <p>To suppress direct light transport, the illumination vectors <span class="math notranslate nohighlight">\(\mathbf{p}_k\)</span> can be drawn from the Bernoulli distribution and the mask patterns can be set as <span class="math notranslate nohighlight">\(\mathbf{m}_k := \mathbf{1} - \mathbf{p}_k\)</span>.</p>
+<p><strong>Concept test</strong></p>
+<p>Complementary masks.</p>
 <p>The resulting approximated matrix will have <span class="math notranslate nohighlight">\(0\)</span> on its diagonal and an expected value of <span class="math notranslate nohighlight">\(p(1-p)\cdot K\)</span> everywhere else.</p>
 <p>Example approximated probing matrix for suppressing the direct component with size <span class="math notranslate nohighlight">\(10 \times 10\)</span> resulting from the described method for <span class="math notranslate nohighlight">\(p=0.1, K=1000\)</span>.</p>
 <img src="figures/4/approx_prob_mat_indirect_only.svg" style="max-width:30vw"><p>Example results for only indirect light transport imaging and for enhancing the direct component via subtraction of the indirect only-image from an image acquired under constant illumination:</p>
 <img src="figures/4/example_indirect_etc_1.svg" style="max-width:30vw"><img src="figures/4/example_indirect_etc_2.svg" style="max-width:30vw"></section>
 </section>
+</section>
+<section id="example-application-scanning-free-brdf-approximation">
+<h2>Example application: Scanning-free BRDF approximation<a class="headerlink" href="#example-application-scanning-free-brdf-approximation" title="Link to this heading">#</a></h2>
+<p>Credits to M. Sc. Alexander Wokurek (former student of this lecture).</p>
+<section id="what-is-a-brdf">
+<h3>What is a BRDF?<a class="headerlink" href="#what-is-a-brdf" title="Link to this heading">#</a></h3>
+<p><video style="max-width:45vw" src="https://github.com/bullette007/bullette007.github.io/raw/refs/heads/pre-built/book/figures/4/BRDF2D.mp4"  
+       controls>
+</video></p>
+<p><strong>Conventional BRDF measurement setup (Fraunhofer IOSB Ettlingen)</strong></p>
+<img src="figures/4/brdf_meas_et.svg" style="max-height:80vh"></section>
+<section id="example-brdfs">
+<h3>Example BRDFs<a class="headerlink" href="#example-brdfs" title="Link to this heading">#</a></h3>
+<p>❓ <strong>Question</strong></p>
+<p>What do you expect the BRDF of a mirror would look like?</p>
+<img src="figures/4/brdf_example_mirror.svg" style="max-height:80vh"><p>❓ <strong>Question</strong></p>
+<p>What do you expect the BRDF of a diffuse surface would look like?</p>
+<img src="figures/4/brdf_example_diffuse.svg" style="max-height:80vh"><p>❓ <strong>Question</strong></p>
+<p>What do you expect the BRDF of a piece of brushed aluminum would look like?</p>
+<img src="figures/4/brdf_example_aniso.svg" style="max-height:80vh"><p><strong>Another way of visualization</strong></p>
+<img src="figures/4/brdf_multiplexing.svg" style="max-height:80vh"><p><strong>Proposed optical setup</strong></p>
+<p><video style="max-width:40vw" src="https://github.com/bullette007/bullette007.github.io/raw/refs/heads/pre-built/book/figures/4/camProj.mp4"  
+       controls>
+</video></p>
+<p>❓ <strong>Question</strong></p>
+<p>How is this related to the light transport matrix?</p>
+<img src="figures/4/brdf_lt_concept_2.svg" style="max-height:80vh"></section>
+<section id="experimental-results">
+<h3>Experimental results<a class="headerlink" href="#experimental-results" title="Link to this heading">#</a></h3>
+<img src="figures/4/brdf_comparison.svg" style="max-height:80vh"><img src="figures/4/brdf_lt_approx_anim.gif" style="max-height:80vh"><p><strong>Quantitative results</strong></p>
+<img src="figures/4/brdf_quant_res.svg" style="max-height:80vh"></section>
 </section>
 </section>
 
@@ -933,12 +1008,16 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#krylov-subspace-methods">Krylov subspace methods</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#from-power-iteration-to-arnoldi">From power iteration to Arnoldi</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-vector-multiplication-for-arbitrary-vectors">Optical matrix-vector multiplication for arbitrary vectors</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-of-transport-matrix">Symmetry of transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#enforcing-symmetry-for-mathbf-t">Enforcing symmetry for <span class="math notranslate nohighlight">\(\mathbf{T}\)</span></a></li>
 </ul>
 </li>
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#low-rank-approximation-of-mathbf-t-via-optical-arnoldi">Low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> via optical Arnoldi</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#low-rank-approximation-of-mathbf-t-via-optical-arnoldi">Low-rank approximation of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> via optical Arnoldi</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#what-do-the-two-factors-store">What do the two factors store?</a></li>
+</ul>
+</li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-inversion-via-gmres">Optical matrix inversion via GMRES</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#example-experiments">Example experiments</a></li>
 </ul>
@@ -962,6 +1041,12 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#only-indirect-light-transport">Only indirect light transport</a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-application-scanning-free-brdf-approximation">Example application: Scanning-free BRDF approximation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-brdf">What is a BRDF?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-brdfs">Example BRDFs</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#experimental-results">Experimental results</a></li>
 </ul>
 </li>
 </ul>

@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From power iteration to Arnoldi</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #eef3f8; --card: #fff; --line: #cbd6e2; --text: #172334; --muted: #526579;
+    --blue: #1769aa; --orange: #a95000; --purple: #7048c8; --green: #087557; --stretch: #826100;
+  }
+  :root.dark {
+    color-scheme: dark;
+    --bg: #08111f; --card: #101c2d; --line: #2a3b52; --text: #edf4ff; --muted: #a8b9ce;
+    --blue: #75baff; --orange: #ffad57; --purple: #bb9aff; --green: #63dec0; --stretch: #ffd36e;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: clamp(10px, 2vw, 28px); background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1550px; margin: auto; }
+  header, nav, .settings, .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  header { justify-content: space-between; margin-bottom: 18px; }
+  .modes { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; }
+  h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.04em; margin: 0; }
+  h2 { font-size: 1.12rem; margin: 0; }
+  p { margin: 8px 0; }
+  button, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
+  button:not(:disabled), summary { cursor: pointer; }
+  button:not(:disabled):hover { border-color: var(--purple); }
+  button:disabled { opacity: .5; }
+  button[aria-pressed="true"], #next { border-color: var(--purple); color: var(--purple); font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+  .settings { margin: 12px 0; gap: 8px 20px; }
+  .settings label { flex: 1 1 210px; max-width: 410px; font-size: .92rem; font-weight: 650; }
+  input[type="range"] { display: block; width: 100%; min-height: 30px; margin: 2px 0; accent-color: var(--purple); }
+  output { color: var(--purple); white-space: nowrap; }
+  .count, figcaption { color: var(--muted); font-size: .9rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+  figure, .panel { margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  figure { display: grid; justify-items: center; }
+  figcaption { padding: 0 12px 12px; text-align: center; }
+  #spectrum { color: var(--stretch); text-align: center; padding: 0 12px 10px; margin: 0; }
+  .panel { padding: 14px 16px; }
+  #testControls { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; font-size: .9rem; }
+  #testPreset { display: block; max-width: 100%; width: 100%; margin-top: 6px; min-height: 36px; padding: 4px 8px; }
+  #testAngles label { flex-basis: 100px; }
+  .step-buttons { margin-bottom: 10px; }
+  .count { margin-bottom: 3px; }
+  .formula { font-family: system-ui, sans-serif; font-weight: 650; overflow-wrap: anywhere; }
+  ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  li { font-size: .9rem; margin: 4px 0; }
+  .swatch { display: inline-block; width: 16px; border-top: 3px solid var(--ink); margin-right: 7px; vertical-align: middle; }
+  .dashed { border-top-style: dashed; }
+  svg { display: block; width: min(100%, 510px); height: auto; user-select: none; -webkit-user-select: none; }
+  svg text { fill: var(--muted); font: 13px system-ui, sans-serif; }
+  svg.drag-view { cursor: grab; touch-action: pan-y; }
+  svg.drag-view:active { cursor: grabbing; }
+  svg .basis-label { fill: var(--blue); stroke: var(--card); stroke-width: 3px; paint-order: stroke; }
+  details { margin-top: 10px; font-size: .92rem; }
+  summary { color: var(--purple); }
+  @media (max-width: 680px) {
+    body { font-size: 16px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .panel { display: contents; }
+    .step-buttons { grid-row: 1; margin-bottom: 0; }
+    figure { grid-row: 2; }
+    .step-info { padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-en="From power iteration to Arnoldi" data-de="Von der Potenziteration zu Arnoldi"></h1>
+    <div class="buttons">
+      <button id="language" type="button">Deutsch</button>
+      <button id="theme" type="button" data-en="Light / Dark" data-de="Hell / Dunkel" aria-pressed="true"></button>
+    </div>
+  </header>
+  <div class="modes">
+    <nav aria-label="Method" id="methods">
+      <button id="power" type="button" aria-pressed="true" data-en="1 · Power iteration" data-de="1 · Potenziteration"></button>
+      <button id="arnoldi" type="button" aria-pressed="false" data-en="2 · Arnoldi" data-de="2 · Arnoldi"></button>
+      <button id="rank2" type="button" aria-pressed="false" hidden data-en="3 · Rank-2 comparison" data-de="3 · Rang-2-Vergleich"></button>
+    </nav>
+    <nav aria-label="Dimension" id="dimensions">
+      <button id="dim2" type="button" aria-pressed="true">2D</button>
+      <button id="dim3" type="button" aria-pressed="false">3D</button>
+      <button id="showEigenvalues" type="button" aria-pressed="false" aria-controls="spectrum" data-en="Eigenvalues" data-de="Eigenwerte"></button>
+    </nav>
+  </div>
+  <div class="settings">
+    <label><span id="angleLabel"></span> <output id="angleValue" for="angle"></output>
+      <input id="angle" type="range" min="-90" max="90" step="1" value="55">
+    </label>
+    <label><span data-en="Eigenvalue ratio:" data-de="Eigenwertverhältnis:"></span> <output id="ratioValue" for="ratio"></output>
+      <input id="ratio" type="range" min="0.25" max="1" step="0.01" value="0.4">
+    </label>
+    <label id="tiltControl" hidden><span data-en="Start tilt toward e₃:" data-de="Startneigung zu e₃:"></span> <output id="tiltValue" for="tilt"></output>
+      <input id="tilt" type="range" min="-65" max="65" step="1" value="32">
+    </label>
+  </div>
+  <div class="layout">
+    <figure>
+      <svg id="plot" viewBox="0 0 340 330" role="img" aria-labelledby="plotCaption"></svg>
+      <p id="spectrum" hidden></p>
+      <figcaption id="plotCaption"></figcaption>
+    </figure>
+    <section class="panel">
+      <div class="buttons step-buttons">
+        <button id="back" type="button" data-en="← Back" data-de="← Zurück"></button>
+        <button id="next" type="button" data-en="Next →" data-de="Weiter →"></button>
+        <button id="restart" type="button" data-en="Restart" data-de="Von vorn"></button>
+      </div>
+      <div class="step-info">
+        <div aria-live="polite">
+          <div id="count" class="count"></div>
+          <h2 id="stage"></h2>
+          <p id="explanation"></p>
+          <p id="formula" class="formula"></p>
+        </div>
+        <ul id="vectors" aria-label="Vectors in the diagram"></ul>
+        <div id="testControls" hidden>
+          <label><span data-en="Unit test vector x" data-de="Testvektor x (Länge 1)"></span>
+            <select id="testPreset">
+              <option value="manual" data-en="Choose direction" data-de="Richtung einstellen"></option>
+              <option value="inside" data-en="Along q₁ (inside the subspace)" data-de="Entlang q₁ (im Unterraum)"></option>
+              <option value="outside" data-en="Perpendicular to the subspace" data-de="Senkrecht zum Unterraum"></option>
+            </select>
+          </label>
+          <div class="settings" id="testAngles">
+            <label><span data-en="Angle:" data-de="Winkel:"></span> <output id="testAngleValue" for="testAngle"></output>
+              <input id="testAngle" type="range" min="-180" max="180" value="-25">
+            </label>
+            <label><span data-en="Tilt:" data-de="Neigung:"></span> <output id="testTiltValue" for="testTilt"></output>
+              <input id="testTilt" type="range" min="-90" max="90" value="-15">
+            </label>
+          </div>
+        </div>
+        <details id="camera" hidden>
+          <summary data-en="3D view controls" data-de="3D-Ansicht einstellen"></summary>
+          <div class="settings">
+            <label><span data-en="Turn" data-de="Drehung"></span><input id="azimuth" type="range" min="-180" max="180" value="-32"></label>
+            <label><span data-en="Elevation" data-de="Blickhöhe"></span><input id="elevation" type="range" min="-85" max="85" value="42"></label>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <details>
+    <summary data-en="Matrix and Krylov subspace" data-de="Matrix und Krylov-Unterraum"></summary>
+    <p id="matrix" class="formula"></p>
+    <p data-en="Both methods start with the same unit vector. The powers x₀, Ax₀, A²x₀, … span the Krylov subspaces. Arnoldi builds an orthonormal basis for the same spaces, so A can be studied in a small basis. The individual basis vectors are generally not eigenvectors."
+       data-de="Beide Methoden starten mit demselben Einheitsvektor. Die Vektoren x₀, Ax₀, A²x₀, … spannen die Krylov-Unterräume auf. Arnoldi baut eine orthonormale Basis derselben Räume auf, sodass man A in einer kleinen Basis untersuchen kann. Die einzelnen Basisvektoren sind im Allgemeinen keine Eigenvektoren."></p>
+  </details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') === 'de' ? 'de' : 'en';
+let dark = params.get('theme') !== 'light';
+let dimension = params.get('dim') === '3' ? 3 : 2;
+const modes = ['power', 'arnoldi', 'rank2'];
+const requestedMode = params.get('mode');
+let method = modes.includes(requestedMode) ? requestedMode : 'power';
+if (method === 'rank2') dimension = 3;
+let showEigenvalues = params.get('eigenvalues') === 'true';
+let step = 0;
+const t = (en, de) => lang === 'de' ? de : en;
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+const scale = (vector, factor) => vector.map(value => factor * value);
+const add = (a, b) => a.map((value, i) => value + b[i]);
+const sub = (a, b) => a.map((value, i) => value - b[i]);
+const cross = ([x, y, z], [a, b, c]) => [y*c - z*b, z*a - x*c, x*b - y*a];
+const norm = vector => Math.hypot(...vector);
+const radians = degrees => degrees * Math.PI / 180;
+const e1 = [Math.cos(radians(24)), Math.sin(radians(24)), 0];
+const e2 = [-e1[1], e1[0], 0];
+const e3 = [0, 0, 1];
+const origin = [0, 0, 0];
+const coordinates = [[1, 0, 0], [0, 1, 0], e3];
+// Treat floating-point leftovers as zero when checking for a new direction.
+const epsilon = 1e-10;
+const digits = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'];
+
+function fmt(number) {
+  return new Intl.NumberFormat(lang, {maximumFractionDigits: 3}).format(Math.abs(number) < epsilon ? 0 : number);
+}
+
+function direction(angle, tilt) {
+  const azimuth = radians(angle);
+  const elevation = radians(tilt);
+  const inPlane = add(scale(e1, Math.cos(azimuth)), scale(e2, Math.sin(azimuth)));
+  return add(scale(inPlane, Math.cos(elevation)), scale(e3, Math.sin(elevation)));
+}
+
+function model() {
+  const start = direction(Number($('angle').value), dimension === 3 ? Number($('tilt').value) : 0);
+  const ratio = Number($('ratio').value);
+  const eigenvalues = [1.8, 1.8 * ratio, .18].slice(0, dimension);
+  const axes = [e1, e2, e3].slice(0, dimension);
+  const apply = vector => axes.reduce((sum, axis, i) => add(sum, scale(axis, eigenvalues[i] * dot(axis, vector))), origin);
+  return {start, apply, axes, eigenvalues, ratio};
+}
+
+function arrow(label, to, color, from = origin, dashed = false) {
+  return {label, from, to, color, dashed};
+}
+
+function powerFrames({start, apply, ratio, axes}) {
+  const frames = [{k: 0, title: t('Start with a unit vector', 'Mit einem Einheitsvektor starten'),
+    text: t('Predict: Which way will the arrow move when you apply A? Each eigenvector component is scaled by its own eigenvalue.',
+      'Vorhersage: Wohin wandert der Pfeil, wenn du A anwendest? Jeder Eigenanteil wird mit seinem eigenen Eigenwert skaliert.'),
+    formula: '‖x₀‖ = 1', arrows: [arrow('x₀', start, 'blue')]}];
+  let x = start;
+  for (let k = 1; k <= 8; k++) {
+    const old = `x${digits[k - 1]}`;
+    const next = `x${digits[k]}`;
+    const w = apply(x);
+    const unit = scale(w, 1 / norm(w));
+    const angle = Math.atan2(Math.hypot(...axes.slice(1).map(axis => dot(unit, axis))), Math.abs(dot(unit, e1))) * 180 / Math.PI;
+    const before = arrow(old, x, 'blue');
+    const product = arrow(`A${old}`, w, 'orange');
+    frames.push({k, title: t('Multiply by A', 'Mit A multiplizieren'),
+      text: ratio < 1
+        ? t('A scales the e₁ component most strongly. If it is present, the other components shrink relative to it.', 'A skaliert den e₁-Anteil am stärksten. Ist er vorhanden, werden die anderen Anteile relativ zu ihm kleiner.')
+        : axes.length === 3
+          ? t('A scales the e₁ and e₂ components equally. The e₃ component shrinks relative to them.', 'A skaliert die Anteile entlang e₁ und e₂ gleich stark. Der e₃-Anteil wird relativ dazu kleiner.')
+          : t('A stretches both eigenvector components equally. The direction stays fixed.', 'A streckt beide Eigenanteile gleich stark. Die Richtung bleibt gleich.'),
+      formula: `w = A${old} · ‖w‖ = ${fmt(norm(w))}`, arrows: [before, product]});
+    frames.push({k, title: t('Normalize and repeat', 'Normieren und wiederholen'),
+      text: t('Keep the direction of the orange arrow and set its length to 1. Only this new unit vector goes into the next iteration.',
+        'Behalte die Richtung des orangefarbenen Pfeils bei und setze seine Länge auf 1. Nur dieser neue Einheitsvektor geht in die nächste Iteration.'),
+      formula: `${next} = w / ‖w‖ · ${t('angle to e₁', 'Winkel zu e₁')}: ${fmt(angle)}°`,
+      arrows: [before, product, arrow(next, unit, 'green')]});
+    x = unit;
+  }
+  return frames;
+}
+
+function arnoldiFrames({start, apply, axes}) {
+  const frames = [{k: 0, title: t('Keep the start direction', 'Die Startrichtung behalten'),
+    text: t('Start with the same arrow as in power iteration: q₁ = x₀. Predict: Which part of Aq₁ adds a direction outside the blue line?',
+      'Beginne mit demselben Pfeil wie bei der Potenziteration: q₁ = x₀. Vorhersage: Welcher Teil von Aq₁ liefert eine Richtung außerhalb der blauen Geraden?'),
+    formula: 'K₁ = span(q₁)', arrows: [arrow('q₁', start, 'blue')], basis: [start]}];
+  const basis = [start];
+  for (let k = 1; k <= axes.length; k++) {
+    const qName = `q${digits[k]}`;
+    const oldBasis = basis.slice();
+    const basisArrows = oldBasis.map((q, i) => arrow(`q${digits[i + 1]}`, q, 'blue'));
+    let w = apply(basis[k - 1]);
+    frames.push({k, title: t('Multiply by A', 'Mit A multiplizieren'),
+      text: t('Apply A to the newest basis vector. The orange arrow can still contain components along the blue basis vectors.',
+        'Wende A auf den neuesten Basisvektor an. Der orangefarbene Pfeil kann noch Anteile entlang der blauen Basisvektoren enthalten.'),
+      formula: `w = A${qName}`, arrows: [...basisArrows, arrow(`A${qName}`, w, 'orange')], basis: oldBasis});
+    for (const [i, q] of oldBasis.entries()) {
+      const name = `q${digits[i + 1]}`;
+      const coefficient = dot(q, w);
+      const projection = scale(q, coefficient);
+      const remainder = sub(w, projection);
+      const previous = i === 0 ? '' : `${t('Previous remainder', 'Bisheriger Rest')}: w ← r · `;
+      const length = norm(remainder);
+      frames.push({k, title: t(`Remove the component along ${name}`, `Den Anteil entlang ${name} abziehen`),
+        text: length < epsilon
+          ? t('The projection and the orange arrow coincide. Their difference is zero.', 'Die Projektion und der orangefarbene Pfeil liegen genau übereinander. Ihre Differenz ist null.')
+          : k === 2 && i === 1
+            ? t('The q₁ component is already gone. After subtracting the purple q₂ component, the green remainder is perpendicular to the whole blue plane.',
+              'Der q₁-Anteil ist bereits abgezogen. Nach Abzug des violetten q₂-Anteils steht der grüne Rest senkrecht auf der ganzen blauen Ebene.')
+            : t('Purple is the projection onto the blue direction. The green remainder points from the purple tip to the orange tip, at right angles to the blue direction.',
+              'Violett ist die Projektion auf die blaue Richtung. Der grüne Rest zeigt von der violetten zur orangefarbenen Spitze, im rechten Winkel zur blauen Richtung.'),
+        formula: `${previous}p = (${name} · w)${name} · r = w − p · ‖r‖ = ${fmt(length)}`,
+        arrows: [...basisArrows, arrow('w', w, 'orange'), arrow('p', projection, 'purple', origin, true), arrow('r', w, 'green', projection)],
+        basis: oldBasis, corner: [projection, remainder]});
+      w = remainder;
+    }
+    const length = norm(w);
+    if (length < epsilon || k === axes.length) {
+      frames.push({k, title: t('No new direction', 'Keine neue Richtung'),
+        text: k === 1
+          ? t('Aq₁ lies on the start line. The remainder is zero, so the Krylov subspace stays a line and Arnoldi stops.', 'Aq₁ liegt auf der Startgeraden. Der Rest ist null: Der Krylov-Unterraum bleibt eine Gerade, und Arnoldi stoppt.')
+          : t(`A${qName} lies in the current subspace. After removing all ${k} basis components, nothing remains to normalize.`, `A${qName} liegt im bisherigen Unterraum. Nach Abzug aller ${k} Basisanteile bleibt nichts zum Normieren.`),
+        formula: '‖r‖ = 0', arrows: basisArrows, basis: oldBasis});
+      break;
+    }
+    const unit = scale(w, 1 / length);
+    basis.push(unit);
+    const next = `q${digits[k + 1]}`;
+    const orthogonality = oldBasis.map((_, i) => `q${digits[i + 1]} · ${next} = 0`).join(', ');
+    frames.push({k, title: t('Normalize the remainder and keep it', 'Den Rest normieren und behalten'),
+      text: k === 2
+        ? t('The green remainder is perpendicular to both q₁ and q₂, so it points out of the blue plane. Give it length 1 to obtain q₃.', 'Der grüne Rest steht senkrecht auf q₁ und q₂ und zeigt damit aus der blauen Ebene heraus. Skaliere ihn auf Länge 1, um q₃ zu erhalten.')
+        : t('Move the remainder to the origin and give it length 1. It stays perpendicular to the old basis and adds exactly one direction to the subspace.',
+          'Verschiebe den Rest zum Ursprung und bringe ihn auf Länge 1. Er bleibt senkrecht zur bisherigen Basis und erweitert den Unterraum um genau eine Richtung.'),
+      formula: `${next} = r / ‖r‖ · ${orthogonality} · ‖${next}‖ = 1`,
+      arrows: [...basisArrows, arrow(next, unit, 'green'), arrow('r', w, 'green', origin, true)],
+      basis: basis.slice(), plane: k === 2 ? oldBasis : null});
+  }
+  return frames;
+}
+
+function rankTwoFrames(current) {
+  const {apply} = current;
+  const completeBasis = arnoldiFrames(current).at(-1).basis;
+  const basis = completeBasis.slice(0, 2);
+  const project = vector => basis.reduce((sum, q) => add(sum, scale(q, dot(q, vector))), origin);
+  const preset = $('testPreset').value;
+  let x = direction(Number($('testAngle').value), Number($('testTilt').value));
+  if (preset === 'inside') x = basis[0];
+  if (preset === 'outside') {
+    // Prefer q₃ when Arnoldi produced one; otherwise choose a normal to the retained space.
+    const normal = completeBasis[2] ?? (basis.length === 2
+      ? cross(basis[0], basis[1])
+      : coordinates.map(axis => sub(axis, project(axis))).sort((a, b) => norm(b) - norm(a))[0]);
+    x = scale(normal, 1 / norm(normal));
+  }
+  const kept = basis.length;
+  const qArrows = basis.map((q, i) => arrow(`q${digits[i + 1]}`, q, 'blue'));
+  const weights = basis.map(q => dot(q, x));
+  const projection = project(x);
+  const exact = apply(x);
+  const approximate = basis.reduce((sum, q, i) => add(sum, scale(apply(q), weights[i])), origin);
+  const error = norm(sub(exact, approximate));
+  const overlap = error < epsilon
+    ? t(' The outputs coincide.', ' Die Ausgabepfeile fallen zusammen.')
+    : norm(approximate) < epsilon ? t(' The approximation is zero.', ' Die Näherung ist null.') : '';
+  const scope = kept === 1
+    ? t(' Arnoldi found only q₁ for this start vector, so the comparison uses rank 1.', ' Arnoldi findet bei diesem Startvektor nur q₁; der Vergleich verwendet daher Rang 1.')
+    : '';
+  return [{title: t('Project the test vector', 'Testvektor projizieren'),
+    text: t('The violet arrow is the projection x∥ of the test vector x onto the blue Arnoldi subspace. The orange arrow between the tips shows the discarded part.',
+      'Der violette Pfeil ist die Projektion x∥ des Testvektors x auf den blauen Arnoldi-Unterraum. Der orange Pfeil zwischen den Spitzen zeigt den verworfenen Anteil.') + scope,
+    formula: `x∥ = Q${digits[kept]} Q${digits[kept]}ᵀ x · ${weights.map((weight, i) => `q${digits[i + 1]}ᵀx = ${fmt(weight)}`).join(', ')}`,
+    arrows: [...qArrows, arrow('x', x, 'text'), arrow('x∥', projection, 'purple', origin, true), arrow('x − x∥', x, 'orange', projection, true)], basis},
+  {title: t('Compare the outputs', 'Ausgaben vergleichen'),
+    text: t('Orange: the full result Ax. Green: the approximation, obtained by mixing the vectors Aqⱼ with the projection weights. Purple: the error from the green tip to the orange tip.',
+      'Orange: das volle Ergebnis Ax. Grün: die Näherung. Sie mischt die Vektoren Aqⱼ mit den Gewichten der Projektion. Violett: der Fehler von der grünen zur orangefarbenen Spitze.') + overlap + scope,
+    formula: `A${digits[kept]}x = (AQ${digits[kept]})Q${digits[kept]}ᵀx = Ax∥ · ‖Ax − A${digits[kept]}x‖ = ${fmt(error)}`,
+    arrows: [arrow('Ax', exact, 'orange'), arrow(`A${digits[kept]}x`, approximate, 'green'), arrow(`Ax − A${digits[kept]}x`, exact, 'purple', approximate, true)]}];
+}
+
+function drawSphere(element, point, toward) {
+  const paths = ['', ''];
+  for (const [u, v] of [[e1, e2], [e2, e3], [e3, e1]]) {
+    let previous = u;
+    let lastSide = -1;
+    for (let segment = 1; segment <= 72; segment++) {
+      const angle = segment * Math.PI / 36;
+      const next = add(scale(u, Math.cos(angle)), scale(v, Math.sin(angle)));
+      const side = Number(dot(toward, add(previous, next)) >= 0);
+      if (side !== lastSide) paths[side] += `M${point(previous)} `;
+      paths[side] += `L${point(next)} `;
+      lastSide = side;
+      previous = next;
+    }
+  }
+  element('path', {d: paths[0], fill: 'none', stroke: 'var(--muted)', 'stroke-opacity': .28, 'stroke-dasharray': '2 4'});
+  element('path', {d: paths[1], fill: 'none', stroke: 'var(--muted)', 'stroke-opacity': .4});
+  element('circle', {cx: 170, cy: 165, r: 75, fill: 'none', stroke: 'var(--muted)', 'stroke-opacity': .54});
+}
+
+function draw(frame) {
+  const svg = $('plot');
+  svg.replaceChildren();
+  const is3D = dimension === 3;
+  function element(tag, attributes, text) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (text !== undefined) node.textContent = text;
+    svg.append(node);
+    return node;
+  }
+  const azimuth = radians(Number($('azimuth').value));
+  const elevation = radians(Number($('elevation').value));
+  const right = [Math.cos(azimuth), Math.sin(azimuth), 0];
+  const up = [-right[1] * Math.sin(elevation), right[0] * Math.sin(elevation), Math.cos(elevation)];
+  const point = v => [170 + 75 * (is3D ? dot(right, v) : v[0]), 165 - 75 * (is3D ? dot(up, v) : v[1])];
+  function line(from, to, attributes) {
+    const [x1, y1] = point(from);
+    const [x2, y2] = point(to);
+    return element('line', {x1, y1, x2, y2, ...attributes});
+  }
+  const plane = frame.plane ?? (frame.basis?.length === 2 ? frame.basis : null);
+  if (is3D && plane) {
+    const [a, b] = plane.map(q => scale(q, 1.36));
+    const corners = [add(a, b), sub(a, b), scale(add(a, b), -1), sub(b, a)];
+    element('polygon', {points: corners.map(point).join(' '), fill: 'var(--blue)', 'fill-opacity': .13,
+      stroke: 'var(--blue)', 'stroke-opacity': .65});
+  } else if (plane) {
+    element('rect', {x: 1, y: 1, width: 338, height: 328, fill: 'var(--blue)', opacity: .07});
+  }
+  if (is3D) {
+    drawSphere(element, point, cross(right, up));
+  } else {
+    for (const axis of coordinates.slice(0, 2)) {
+      line(scale(axis, -2.05), scale(axis, 2.05), {stroke: 'var(--line)'});
+    }
+    element('circle', {cx: 170, cy: 165, r: 75, fill: 'none', stroke: 'var(--line)'});
+  }
+  for (const [index, axis] of frame.axes.entries()) {
+    line(scale(axis, -1.98), scale(axis, 1.98), {stroke: 'var(--muted)', 'stroke-dasharray': '5 5'});
+    const [x, y] = point(scale(axis, 2.04));
+    element('text', {x, y, 'text-anchor': 'middle'}, `e${digits[index + 1]}`);
+  }
+  if (frame.basis?.length === 1) {
+    const q = frame.basis[0];
+    line(scale(q, -1.86), scale(q, 1.86), {stroke: 'var(--blue)', 'stroke-width': 4, opacity: .22});
+  }
+  if (frame.corner && !is3D) {
+    const [p, r] = frame.corner;
+    const size = Math.min(norm(p), norm(r), .17) * .75;
+    if (size > .035) {
+      const a = sub(p, scale(p, size / norm(p)));
+      const b = add(a, scale(r, size / norm(r)));
+      const c = add(p, scale(r, size / norm(r)));
+      line(a, b, {stroke: 'var(--muted)'});
+      line(b, c, {stroke: 'var(--muted)'});
+    }
+  }
+  element('circle', {cx: 170, cy: 165, r: 2.5, fill: 'var(--muted)'});
+  // Paint longer arrows first so that shorter, collinear arrows remain visible.
+  const length = ({from, to}) => norm(sub(to, from));
+  const arrows = [...frame.arrows].sort((a, b) => length(b) - length(a));
+  if (showEigenvalues) {
+    arrows.unshift(...frame.axes.map((axis, i) => arrow(`Ae${digits[i + 1]}`, scale(axis, frame.eigenvalues[i]), 'stretch')));
+  }
+  for (const vector of arrows) {
+    const {from, to, color, dashed} = vector;
+    const [x, y] = point(to);
+    const [sx, sy] = point(from);
+    const pixels = Math.hypot(x - sx, y - sy);
+    if (pixels < .5) continue;
+    const isStretch = color === 'stretch';
+    const tip = Math.min(isStretch ? 12 : 10, pixels * .8);
+    const dx = (x - sx) * tip / pixels;
+    const dy = (y - sy) * tip / pixels;
+    const ink = `var(--${color})`;
+    line(from, to, {stroke: ink, 'stroke-width': isStretch ? 5 : (dashed ? 2.5 : 3), 'stroke-dasharray': dashed ? '5 4' : 'none'});
+    element('polygon', {points: `${x},${y} ${x-dx-dy*.45},${y-dy+dx*.45} ${x-dx+dy*.45},${y-dy-dx*.45}`, fill: ink});
+  }
+  if (is3D) {
+    for (const {label, to, color} of frame.arrows.filter(vector => vector.label.startsWith('q'))) {
+      const [x, y] = point(scale(to, 1.19));
+      element('text', {x, y: y + 4, class: 'basis-label', 'text-anchor': 'middle', style: `fill:var(--${color})`}, label);
+    }
+  }
+}
+
+let visibleFrame;
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.classList.toggle('dark', dark);
+  document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset[lang]; });
+  document.title = document.querySelector('h1').textContent;
+  $('language').textContent = t('Deutsch', 'English');
+  $('theme').setAttribute('aria-pressed', dark);
+  $('methods').setAttribute('aria-label', t('Method', 'Verfahren'));
+  $('vectors').setAttribute('aria-label', t('Vectors in the diagram', 'Vektoren im Diagramm'));
+  for (const mode of modes) $(mode).setAttribute('aria-pressed', mode === method);
+
+  const is3D = dimension === 3;
+  $('dim2').setAttribute('aria-pressed', !is3D);
+  $('dim3').setAttribute('aria-pressed', is3D);
+  $('rank2').hidden = !is3D;
+  $('showEigenvalues').setAttribute('aria-pressed', showEigenvalues);
+  $('spectrum').hidden = !showEigenvalues;
+  $('tiltControl').hidden = !is3D;
+  $('camera').hidden = !is3D;
+  $('testControls').hidden = method !== 'rank2';
+  $('testAngles').hidden = $('testPreset').value !== 'manual';
+  $('testAngleValue').textContent = `${$('testAngle').value}°`;
+  $('testTiltValue').textContent = `${$('testTilt').value}°`;
+  $('plot').classList.toggle('drag-view', is3D);
+  $('angleLabel').textContent = is3D ? t('Start angle in the e₁/e₂ plane:', 'Startwinkel in der e₁/e₂-Ebene:') : t('Start angle from e₁:', 'Startwinkel zu e₁:');
+  const current = model();
+  const {apply, axes, eigenvalues, ratio} = current;
+  $('angleValue').textContent = `${$('angle').value}°`;
+  $('tiltValue').textContent = `${$('tilt').value}°`;
+  $('ratioValue').textContent = `λ₂ / λ₁ = ${fmt(ratio)}`;
+  const rows = coordinates.slice(0, dimension).map(axis => `[${apply(axis).slice(0, dimension).map(fmt).join('; ')}]`);
+  const spectrum = eigenvalues.map((value, i) => `λ${digits[i + 1]} = ${fmt(value)}`).join(', ');
+  $('matrix').textContent = `A ≈ [${rows.join('; ')}] · ${spectrum}`;
+  const weights = eigenvalues.map((value, i) => `λ${digits[i + 1]} = ${fmt(value)}`).join(' · ');
+  $('spectrum').textContent = `${t('Gold arrows', 'Goldene Pfeile')}: Aeᵢ = λᵢeᵢ · ${weights}`;
+  const frames = method === 'rank2' ? rankTwoFrames(current)
+    : method === 'arnoldi' ? arnoldiFrames(current) : powerFrames(current);
+  const frame = frames[step];
+  visibleFrame = {...frame, axes, eigenvalues};
+  $('plotCaption').textContent = is3D
+    ? t('Drag to rotate · eigenvector axes · unit sphere', 'Ziehen zum Drehen · Eigenrichtungen · Einheitskugel')
+      + (frame.plane || frame.basis?.length === 2 ? t(' · blue plane: span(q₁, q₂)', ' · blaue Ebene: span(q₁, q₂)') : '')
+    : t('Dashed lines: eigenvector directions · circle: length 1', 'Gestrichelt: Eigenrichtungen · Kreis: Länge 1');
+  $('back').disabled = step === 0;
+  $('next').disabled = step >= frames.length - 1;
+  $('count').textContent = `${t('Step', 'Schritt')} ${step + 1} / ${frames.length}` + (frame.k ? ` · ${t('Iteration', 'Iteration')} ${frame.k}` : '');
+  $('stage').textContent = frame.title;
+  $('explanation').textContent = frame.text;
+  $('formula').textContent = frame.formula;
+  $('vectors').replaceChildren(...frame.arrows.map(({label, from, to, color, dashed}) => {
+    const li = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = dashed ? 'swatch dashed' : 'swatch';
+    swatch.style.setProperty('--ink', `var(--${color})`);
+    li.append(swatch, `${label} = (${sub(to, from).slice(0, dimension).map(fmt).join('; ')})`);
+    return li;
+  }));
+  draw(visibleFrame);
+}
+
+function restart() {
+  step = 0;
+  render();
+}
+
+for (const mode of modes) {
+  $(mode).addEventListener('click', () => { method = mode; restart(); });
+}
+for (const size of [2, 3]) {
+  $(`dim${size}`).addEventListener('click', () => {
+    dimension = size;
+    if (dimension === 2 && method === 'rank2') method = 'arnoldi';
+    restart();
+  });
+}
+for (const id of ['angle', 'ratio', 'tilt']) $(id).addEventListener('input', () => {
+  if (method !== 'rank2') step = 0;
+  render();
+});
+for (const id of ['testAngle', 'testTilt']) $(id).addEventListener('input', render);
+$('testPreset').addEventListener('change', render);
+$('showEigenvalues').addEventListener('click', () => { showEigenvalues = !showEigenvalues; render(); });
+for (const id of ['azimuth', 'elevation']) $(id).addEventListener('input', () => draw(visibleFrame));
+
+const plot = $('plot');
+let drag;
+plot.addEventListener('pointerdown', event => {
+  if (dimension !== 3 || event.button !== 0 || !event.isPrimary) return;
+  event.preventDefault();
+  plot.setPointerCapture(event.pointerId);
+  drag = {id: event.pointerId, x: event.clientX, y: event.clientY,
+    azimuth: Number($('azimuth').value), elevation: Number($('elevation').value)};
+});
+plot.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const yaw = drag.azimuth - (event.clientX - drag.x) * .55;
+  $('azimuth').value = ((yaw + 180) % 360 + 360) % 360 - 180;
+  $('elevation').value = drag.elevation + (event.clientY - drag.y) * .55;
+  draw(visibleFrame);
+});
+plot.addEventListener('lostpointercapture', () => { drag = null; });
+$('restart').addEventListener('click', restart);
+$('back').addEventListener('click', () => { step--; render(); });
+$('next').addEventListener('click', () => { step++; render(); });
+$('language').addEventListener('click', () => { lang = t('de', 'en'); render(); });
+$('theme').addEventListener('click', () => { dark = !dark; render(); });
+render();
+</script>
+</body>
+</html>

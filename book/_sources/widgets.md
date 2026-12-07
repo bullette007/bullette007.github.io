@@ -20,3 +20,8 @@ This page provides an overview of the interactive widgets currently available wi
 - <a href="widgets/3.3%20Zentralpixel-Detektion/index.html" target="_blank" rel="noopener noreferrer">Central display pixel detection</a> — Simulate coded measurements and recover central display-pixel positions.
 - <a href="widgets/3.4%20Schlieren-Winkelfilter/index.html" target="_blank" rel="noopener noreferrer">Schlieren and angular filter</a> — Explore how an angular filter converts ray deflections into image brightness.
 - <a href="widgets/3.5%20LCD-CMD-Sandkasten/index.html" target="_blank" rel="noopener noreferrer">LCD/CMD sandbox</a> — Compare local cumulative distributions and the Cramér–von Mises distance across scales.
+
+## Light transport analysis
+
+- <a href="widgets/4.1%20Lichttransportmatrix-Baukasten/index.html" target="_blank" rel="noopener noreferrer">Light transport matrix sandbox</a> — Draw a projector pattern, see how it lights the scene, and explore how matrix probing isolates transport contributions.
+- <a href="widgets/4.3%20Power-Iteration%20und%20Arnoldi/index.html" target="_blank" rel="noopener noreferrer">From power iteration to Arnoldi</a> — Follow the vector operations in 2D and 3D, and compare the full matrix with its rank-2 approximation.
