@@ -2,26 +2,41 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const number = (value, digits = 0) => value.toLocaleString('de-DE', {maximumFractionDigits: digits});
-  const percent = value => `${number(100 * value, 1)}\u00a0%`;
+  const params = new URLSearchParams(location.search);
+  let lang = params.get('lang') === 'de' ? 'de' : 'en';
+  const t = (en, de) => lang === 'de' ? de : en;
+  const number = (value, digits = 0) => value.toLocaleString(t('en-US', 'de-DE'), {maximumFractionDigits: digits});
+  const percent = value => new Intl.NumberFormat(t('en-US', 'de-DE'), {style: 'percent', maximumFractionDigits: 1}).format(value);
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const modes = {
-    all: 'Alles eins · Vollprojektion',
-    diagonal: 'Diagonale',
-    offDiagonal: 'Voll − Diagonale (RGB)',
-    offset: 'Nebendiagonale bei Versatz w',
-    bernoulli: 'Bernoulli · direkt betont',
-    complement: 'Bernoulli · Komplement',
-    difference: 'Differenz A − B',
+    all: ['All ones · full projection', 'Alles eins · Vollprojektion'],
+    diagonal: ['Diagonal', 'Diagonale'],
+    offDiagonal: ['Full − diagonal (RGB)', 'Voll − Diagonale (RGB)'],
+    offset: ['Offset diagonal at distance w', 'Nebendiagonale bei Versatz w'],
+    bernoulli: ['Bernoulli · direct emphasis', 'Bernoulli · direkt betont'],
+    complement: ['Bernoulli · complement', 'Bernoulli · Komplement'],
+    difference: ['Difference A − B', 'Differenz A − B'],
   };
   const notes = {
-    all: 'Π[m,n] = 1. Dasselbe Bild wie bei „Alles an“ im Relighting.',
-    diagonal: 'Es bleibt T[m,m]: Direkttransport sowie Beiträge, die auf demselben Rasterpixel ankommen.',
-    offDiagonal: 'Vollprojektion minus Diagonale, getrennt pro RGB-Kanal. Alle Beiträge zwischen unterschiedlichen Rasterpixeln bleiben erhalten.',
-    offset: 'Je Kamerapixel bleibt nur das Projektorpixel w Schritte rechts auf derselben Zeile. Zwischen Rasterzeilen gibt es keinen Überlauf.',
-    bernoulli: 'Beleuchtungs- und Kameramuster sind identisch. Kleineres p steigert den erwarteten Diagonalkontrast; bei festem K schwanken die gemessenen Gewichte stärker.',
-    complement: 'In jeder Messung liest die Kamera die Pixel aus, an denen das Beleuchtungsmuster aus ist. Die Diagonale fällt exakt weg; der verbleibende Transport kann auch lokal sein.',
-    difference: 'Das Ergebnis zeigt A minus B. Die Vorzeichen bleiben erhalten: Blau steht für positive und Orange für negative Luminanzdifferenzen.',
+    all: ['Π[m,n] = 1. This gives the same image as “All on” in the light transport view.',
+      'Π[m,n] = 1. Dasselbe Bild wie bei „Alles an“ im Relighting.'],
+    diagonal: ['Only T[m,m] remains: direct transport and contributions that reach the same grid position.',
+      'Es bleibt T[m,m]: Direkttransport sowie Beiträge, die auf demselben Rasterpixel ankommen.'],
+    offDiagonal: ['Full projection minus the diagonal, computed per RGB channel. All contributions between different grid positions remain.',
+      'Vollprojektion minus Diagonale, getrennt pro RGB-Kanal. Alle Beiträge zwischen unterschiedlichen Rasterpixeln bleiben erhalten.'],
+    offset: ['For each camera pixel, only the projector pixel w steps to the right on the same row contributes. There is no wraparound between rows.',
+      'Je Kamerapixel bleibt nur das Projektorpixel w Schritte rechts auf derselben Zeile. Zwischen Rasterzeilen gibt es keinen Überlauf.'],
+    bernoulli: ['The projector and camera patterns are identical. Lower p increases the expected diagonal contrast; at fixed K, the measured weights vary more.',
+      'Beleuchtungs- und Kameramuster sind identisch. Kleineres p steigert den erwarteten Diagonalkontrast; bei festem K schwanken die gemessenen Gewichte stärker.'],
+    complement: ['In each measurement, the camera reads the pixels that are off in the projector pattern. The diagonal is exactly zero; the remaining transport can still be local.',
+      'In jeder Messung liest die Kamera die Pixel aus, an denen das Beleuchtungsmuster aus ist. Die Diagonale fällt exakt weg; der verbleibende Transport kann auch lokal sein.'],
+    difference: ['The result shows A minus B. Blue indicates positive luminance differences and orange indicates negative differences.',
+      'Das Ergebnis zeigt A minus B. Die Vorzeichen bleiben erhalten: Blau steht für positive und Orange für negative Luminanzdifferenzen.'],
+  };
+  const exampleLabels = {
+    'Direkt: freie Wand': 'Direct: unobstructed wall',
+    'Lokal: satiniertes Glas': 'Local: frosted glass',
+    'Fern: glatter Spiegel': 'Distant: smooth mirror',
   };
   const arrows = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
   const srgb = linear => {
@@ -56,10 +71,39 @@
 
   function applyTheme(dark) {
     document.documentElement.classList.toggle('dark', dark);
-    $('theme').textContent = dark ? 'Helles Farbschema' : 'Dunkles Farbschema';
+    $('theme').textContent = dark ? t('Light theme', 'Helles Farbschema') : t('Dark theme', 'Dunkles Farbschema');
   }
 
   $('theme').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+  const translations = [];
+  for (const [marker, property] of Object.entries({
+    'data-de': 'textContent', 'data-de-html': 'innerHTML', 'data-de-label': 'ariaLabel', 'data-de-alt': 'alt',
+  })) {
+    for (const element of document.querySelectorAll(`[${marker}]`)) {
+      translations.push({element, property, en: element[property], de: element.getAttribute(marker)});
+    }
+  }
+  let loadMessage = ['Loading and decompressing the light transport matrix …', 'Lade und entpacke die Lichttransportmatrix …'];
+  let refreshScene;
+
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    for (const {element, property, en, de} of translations) element[property] = t(en, de);
+    $('language').textContent = t('Deutsch', 'English');
+    $('language').lang = t('de', 'en');
+    const sceneUrl = t('szene.svg#en', 'szene.svg');
+    $('scene-link').setAttribute('href', sceneUrl);
+    $('scene-image').setAttribute('src', sceneUrl);
+    applyTheme(document.documentElement.classList.contains('dark'));
+    $('loading').textContent = t(...loadMessage);
+    refreshScene?.();
+  }
+
+  $('language').addEventListener('click', () => {
+    lang = t('de', 'en');
+    applyLanguage();
+  });
 
   function init(scene) {
     const {width, height, count, metadata} = scene;
@@ -114,8 +158,13 @@
       relightFrame = 0;
       drawProjector();
       drawRGB(camera, width, height, Transport.relight(scene, pattern), level);
+      updatePatternInfo();
+    }
+
+    function updatePatternInfo() {
       const active = pattern.reduce((sum, value) => sum + Number(value > 0), 0);
-      $('pattern-info').textContent = `${number(active)} von ${number(count)} Projektorpixeln aktiv`;
+      $('pattern-info').textContent = t(`${number(active)} of ${number(count)} projector pixels active`,
+        `${number(active)} von ${number(count)} Projektorpixeln aktiv`);
     }
 
     function queueRelighting() {
@@ -135,10 +184,18 @@
       for (const {button, pixel: example} of exampleButtons) {
         button.setAttribute('aria-pressed', pixel.x === example.x && pixel.y === example.y);
       }
-      $('camera-info').textContent = `Auswahl: (${pixel.x}, ${pixel.y}) · Matrixzeile ${number(m)}`;
-      $('support-info').textContent = support.total ?
-        `Diagonal ${percent(support.fractions[0])} · nah (≤ ${metadata.examples.local_radius_chebyshev_px} px) ${percent(support.fractions[1])} · fern ${percent(support.fractions[2])}` :
-        'Dieses Kamerapixel hat keinen messbaren Beitrag.';
+      updatePixelInfo();
+    }
+
+    function updatePixelInfo() {
+      const {x, y} = selected;
+      const row = number(y * width + x);
+      $('camera-info').textContent = t(`Selected: (${x}, ${y}) · matrix row ${row}`, `Auswahl: (${x}, ${y}) · Matrixzeile ${row}`);
+      const [diagonal, local, distant] = support.fractions.map(percent);
+      const radius = metadata.examples.local_radius_chebyshev_px;
+      $('support-info').textContent = support.total
+        ? `Diagonal ${diagonal} · ${t('near', 'nah')} (≤ ${radius} px) ${local} · ${t('far', 'fern')} ${distant}`
+        : t('No measurable contribution reaches this camera pixel.', 'Dieses Kamerapixel hat keinen messbaren Beitrag.');
     }
 
     function showBrush(pixel) {
@@ -208,10 +265,9 @@
     for (const example of examples) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = example.label;
       button.addEventListener('click', () => inspect({...example.pixel}));
       $('examples').append(button);
-      exampleButtons.push({button, pixel: example.pixel});
+      exampleButtons.push({button, ...example});
     }
     for (const button of document.querySelectorAll('[data-pattern]')) {
       button.addEventListener('click', () => {
@@ -224,7 +280,10 @@
         queueRelighting();
       });
     }
-    $('ink').addEventListener('input', () => { $('ink-value').textContent = number(Number($('ink').value), 2); });
+    function updateInkValue() {
+      $('ink-value').textContent = number(Number($('ink').value), 2);
+    }
+    $('ink').addEventListener('input', updateInkValue);
     $('radius').addEventListener('input', () => {
       $('radius-value').textContent = `${$('radius').value} px`;
       setMarker('brush-marker', brush, Number($('radius').value));
@@ -247,14 +306,9 @@
       reciprocalDrawn = true;
     });
 
-    $('exposures').textContent = number(metadata.measurement.exposures);
-    $('elements').textContent = number(count * count);
-    $('capture-time').textContent = `${number(metadata.measurement.exposures / 30, 1)} s`;
-    $('reciprocity-info').textContent = `Relative L²-Abweichung ohne Diagonale: ${percent(metadata.checks.transpose_relative_l2_off_diagonal)} bei Einzelkoeffizienten, ${percent(metadata.examples.matrix_view_off_diagonal_transpose_relative_l2)} nach Gruppierung. Die koaxiale Anordnung registriert dieselben Kanäle. Endliche Pfadstichproben hinterlassen sichtbare Abweichungen; T bleibt unverändert.`;
-
     for (const id of ['probe-mode', 'probe-a', 'probe-b']) {
-      for (const [key, label] of Object.entries(modes)) {
-        if (key !== 'difference' || id === 'probe-mode') $(id).add(new Option(label, key));
+      for (const key of Object.keys(modes)) {
+        if (key !== 'difference' || id === 'probe-mode') $(id).add(new Option(t(...modes[key]), key));
       }
     }
     $('probe-a').value = 'diagonal';
@@ -282,10 +336,15 @@
       } else {
         drawRGB(result, width, height, image, level);
       }
-      $('probe-scale').textContent = magnitude === 0 ? 'Alle Gewichte im Ausschnitt sind null.' :
-        `Gewichtsskala: ${difference ? `±${number(magnitude, 3)}` : `0 bis ${number(magnitude, 3)}`}`;
-      $('result-caption').textContent = difference ? `${modes[options.a]} − ${modes[options.b]}` : modes[options.mode];
-      $('probe-reference').textContent = difference ? 'Blau: A > B · Orange: B > A · feste Belichtung' : 'Gleiche Belichtung wie beim Relighting, keine automatische Normierung.';
+      const bound = number(magnitude, 3);
+      const range = difference ? `±${bound}` : t(`0 to ${bound}`, `0 bis ${bound}`);
+      $('probe-scale').textContent = magnitude === 0
+        ? t('All weights in the excerpt are zero.', 'Alle Gewichte im Ausschnitt sind null.')
+        : t(`Weight scale: ${range}`, `Gewichtsskala: ${range}`);
+      $('result-caption').textContent = difference ? `${t(...modes[options.a])} − ${t(...modes[options.b])}` : t(...modes[options.mode]);
+      $('probe-reference').textContent = difference
+        ? t('Blue: A > B · Orange: B > A · fixed exposure', 'Blau: A > B · Orange: B > A · feste Belichtung')
+        : t('Same exposure as in the light transport view, with no automatic normalization.', 'Gleiche Belichtung wie beim Relighting, keine automatische Normierung.');
     }
 
     function updateProbe() {
@@ -297,8 +356,11 @@
       $('offset-value').textContent = `${offset} px`;
       $('probability-value').textContent = percent(p);
       $('samples-value').textContent = number(samples);
-      $('gain').textContent = active.includes('bernoulli') ? `Diagonalkontrast 1/p = ${number(1 / p, 2)}×` : 'Diagonale: Gewicht 0';
-      $('probe-description').textContent = notes[mode];
+      const contrast = `${number(1 / p, 2)}×`;
+      $('gain').textContent = active.includes('bernoulli')
+        ? t(`Diagonal contrast 1/p = ${contrast}`, `Diagonalkontrast 1/p = ${contrast}`)
+        : t('Diagonal: weight 0', 'Diagonale: Gewicht 0');
+      $('probe-description').textContent = t(...notes[mode]);
       if (!probeFrame) probeFrame = requestAnimationFrame(drawProbe);
     }
 
@@ -320,25 +382,53 @@
       button.addEventListener('click', () => showView(button.dataset.view));
     }
 
+    function updateSceneLanguage() {
+      updateInkValue();
+      updatePatternInfo();
+      updatePixelInfo();
+      for (const {button, label} of exampleButtons) button.textContent = t(exampleLabels[label] ?? label, label);
+      $('exposures').textContent = number(metadata.measurement.exposures);
+      $('elements').textContent = number(count * count);
+      $('capture-time').textContent = `${number(metadata.measurement.exposures / 30, 1)} s`;
+      const individual = percent(metadata.checks.transpose_relative_l2_off_diagonal);
+      const grouped = percent(metadata.examples.matrix_view_off_diagonal_transpose_relative_l2);
+      $('reciprocity-info').textContent = t(
+        `Relative L² difference excluding the diagonal: ${individual} for individual coefficients, ${grouped} after binning. The coaxial layout aligns the same channels. Finite path sampling leaves visible differences; T is unchanged.`,
+        `Relative L²-Abweichung ohne Diagonale: ${individual} bei Einzelkoeffizienten, ${grouped} nach Gruppierung. Die koaxiale Anordnung registriert dieselben Kanäle. Endliche Pfadstichproben hinterlassen sichtbare Abweichungen; T bleibt unverändert.`);
+      for (const id of ['probe-mode', 'probe-a', 'probe-b']) {
+        for (const option of $(id).options) option.textContent = t(...modes[option.value]);
+      }
+      if (!$('probing').hidden) updateProbe();
+    }
+
     inspect(selected);
     drawRelighting();
-    showView(new URLSearchParams(location.search).get('view') === 'probing' ? 'probing' : 'relighting');
+    showView(params.get('view') === 'probing' ? 'probing' : 'relighting');
+    updateSceneLanguage();
+    return updateSceneLanguage;
   }
 
   async function start() {
     try {
-      if (!window.transportDataset) throw new Error('Die Datei transport-data.js fehlt.');
-      if (typeof DecompressionStream !== 'function') throw new Error('Dieser Browser unterstützt das Entpacken von Gzip nicht.');
-      const scene = await Transport.load(window.transportDataset);
-      delete window.transportDataset;
-      init(scene);
-      $('loading').hidden = true;
-      $('widget').hidden = false;
+      if (!window.transportDataset) {
+        loadMessage = ['The file transport-data.js is missing.', 'Die Datei transport-data.js fehlt.'];
+      } else if (typeof DecompressionStream !== 'function') {
+        loadMessage = ['This browser does not support gzip decompression.', 'Dieser Browser unterstützt das Entpacken von Gzip nicht.'];
+      } else {
+        const scene = await Transport.load(window.transportDataset);
+        delete window.transportDataset;
+        refreshScene = init(scene);
+        $('loading').hidden = true;
+        $('widget').hidden = false;
+        return;
+      }
     } catch (error) {
-      $('loading').textContent = `Das Widget konnte nicht geladen werden: ${error.message}`;
+      loadMessage = ['The light transport widget could not be loaded.', 'Das Lichttransport-Widget konnte nicht geladen werden.'];
       console.error(error);
     }
+    $('loading').textContent = t(...loadMessage);
   }
 
+  applyLanguage();
   start();
 })();

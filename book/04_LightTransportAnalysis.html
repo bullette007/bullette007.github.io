@@ -401,7 +401,7 @@
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#krylov-subspace-methods">Krylov subspace methods</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#from-power-iteration-to-arnoldi">From power iteration to Arnoldi</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#let-s-visualize-this">Let’s visualize this!</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-vector-multiplication-for-arbitrary-vectors">Optical matrix-vector multiplication for arbitrary vectors</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-of-transport-matrix">Symmetry of transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#enforcing-symmetry-for-mathbf-t">Enforcing symmetry for <span class="math notranslate nohighlight">\(\mathbf{T}\)</span></a></li>
@@ -422,13 +422,14 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#primal-dual-coding-for-optical-probing">Primal-Dual coding for optical probing</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probing-the-light-transport-matrix">Probing the light transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#example-probing-matrices">Example probing matrices</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Let’s visualize this</a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-perform-the-probing">How to perform the probing?</a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-implementation-of-matrix-probing">Optical implementation of matrix probing</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#enhancing-the-direct-component">Enhancing the direct component</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#attenuation-of-local-scattering">Attenuation of local scattering</a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Example</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Example</a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#only-indirect-light-transport">Only indirect light transport</a></li>
@@ -498,7 +499,7 @@
 <h3>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h3>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<div class="output text_html"><iframe id="ci-stepper-966dd2eb005942da9ca6dc7e673ae8e2" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fdesk_lightsources_example_&amp;start=1&amp;end=5&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-966dd2eb005942da9ca6dc7e673ae8e2");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
+<div class="output text_html"><iframe id="ci-stepper-881ca18690db4dd7ac2f8702f864c3d6" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fdesk_lightsources_example_&amp;start=1&amp;end=5&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-881ca18690db4dd7ac2f8702f864c3d6");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
 </div>
 <p>(Several images in this chapter are kindly provided by Matthew O’Toole).</p>
 <p><strong>Concept test</strong></p>
@@ -638,22 +639,10 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
    \mathcal{K}_k(\mathbf{T}, \mathbf{p}_1) = \operatorname{span}\left(\mathbf{p}_1, \mathbf{T}\mathbf{p}_1, \ldots, \mathbf{T}^{k-1}\mathbf{p}_1\right)\,.
 \end{align}\)</span></p>
-<section id="from-power-iteration-to-arnoldi">
-<h4>From power iteration to Arnoldi<a class="headerlink" href="#from-power-iteration-to-arnoldi" title="Link to this heading">#</a></h4>
+<section id="let-s-visualize-this">
+<h4>Let’s visualize this!<a class="headerlink" href="#let-s-visualize-this" title="Link to this heading">#</a></h4>
+<p><a class="reference external" href="https://s.fhg.de/w-arnoldi">https://s.fhg.de/w-arnoldi</a></p>
 <p><strong>Predict:</strong> Both methods start with the same vector and the same matrix product. After normalization, which direction does power iteration keep, and which direction does Arnoldi add to its basis?</p>
-<div class="cell tag_remove-input docutils container">
-<div class="cell_output docutils container">
-<div class="output text_html">
-        <iframe
-            width="100%"
-            height="870"
-            src="widgets/4.3%20Power-Iteration%20und%20Arnoldi/index.html"
-            frameborder="0"
-            allowfullscreen
-            title="From power iteration to Arnoldi"
-        ></iframe>
-        </div></div>
-</div>
 <p><strong>Observe and explain:</strong> Compare the two normalization steps. Then set the starting angle to <span class="math notranslate nohighlight">\(0^\circ\)</span>. Why does Arnoldi stop without adding a second basis vector?</p>
 <p><strong>Extend to 3D:</strong> Switch to 3D and set the starting angle back to <span class="math notranslate nohighlight">\(55^\circ\)</span>. In the second Arnoldi iteration, what happens to the green remainder after subtracting the components along both <span class="math notranslate nohighlight">\(\mathbf{q}_1\)</span> and <span class="math notranslate nohighlight">\(\mathbf{q}_2\)</span>? Rotate the view to check. Then set the starting tilt to <span class="math notranslate nohighlight">\(0^\circ\)</span>: does the third basis vector still appear?</p>
 </section>
@@ -678,7 +667,7 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <p>By using a coaxial camera-projector arrangement and equal resolutions for both components, the symmetry of <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> can be guaranteed due to Helmholtz reciprocity (see the following figure).</p>
 <div class="cell tag_remove-input docutils container">
 <div class="cell_output docutils container">
-<div class="output text_html"><iframe id="ci-stepper-51f03f2325ab42ea9980b6209c18d176" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fsymmetric_transport_matrix_&amp;start=1&amp;end=7&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-51f03f2325ab42ea9980b6209c18d176");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
+<div class="output text_html"><iframe id="ci-stepper-02fa9cd6f99d4e718809cb950b5a73b0" src="widgets/2.3%20Generischer%20Bilderfolgen-Stepper/index.html?ui=minimal&amp;step=1&amp;fade=0&amp;theme=light&amp;prefix=..%2F..%2Ffigures%2F4%2Fsymmetric_transport_matrix_&amp;start=1&amp;end=7&amp;ext=svg&amp;resize=auto" title="Interactive image sequence" style="display:block;width:100%;aspect-ratio:16/9;border:0" scrolling="no"></iframe><script>(function () {const frame = document.getElementById("ci-stepper-02fa9cd6f99d4e718809cb950b5a73b0");let pending = false;function updateLimit() {pending = false;if (!frame.isConnected) return;const presenting = document.body.classList.contains("rise-enabled") || document.body.classList.contains("reveal-viewport");const slide = frame.closest(".reveal section.present") || frame.closest(".reveal section");const viewportHeightDefault = window.visualViewport?.height || window.innerHeight;const header = document.querySelector(".bd-header-article");const headerHeight = header ? header.getBoundingClientRect().height : 0;let height = Math.max(180, Math.floor(viewportHeightDefault * 0.9 - headerHeight));if (presenting && slide && frame.offsetWidth) {const rect = frame.getBoundingClientRect();const scale = rect.width / frame.offsetWidth;const viewport = document.querySelector(".reveal").getBoundingClientRect();const viewportHeight = Math.min(window.innerHeight, viewport.height || window.innerHeight);const before = Math.max(0, rect.top - slide.getBoundingClientRect().top);height = Math.max(180, Math.floor((viewportHeight * 0.9 - before) / (scale || 1)));}frame.contentWindow.postMessage({type:"ci-stepper-limit", height}, "*");}function scheduleLimit() {if (!pending) { pending = true; requestAnimationFrame(updateLimit); }}function resize(event) {if (!frame.isConnected) { window.removeEventListener("message", resize); return; }if (event.source !== frame.contentWindow || event.data?.type !== "ci-stepper-height") return;const height = event.data.height;if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return;frame.style.height = Math.ceil(height) + "px";frame.style.aspectRatio = "auto";}window.addEventListener("message", resize);frame.addEventListener("load", function () {frame.contentWindow.postMessage({type:"ci-stepper-measure"}, "*");scheduleLimit();});window.addEventListener("resize", scheduleLimit);let lastWidth = 0;new ResizeObserver(function () {if (frame.offsetWidth !== lastWidth) { lastWidth = frame.offsetWidth; scheduleLimit(); }}).observe(frame);new MutationObserver(function (records) {if (records.some(r => r.target === document.body || r.target.matches(".reveal, .reveal .slides, .reveal section"))) scheduleLimit();}).observe(document.body, {attributes:true, subtree:true, attributeFilter:["class", "style"]});scheduleLimit();})();</script></div></div>
 </div>
 </section>
 </section>
@@ -811,6 +800,10 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <li><p>(c): The distance <span class="math notranslate nohighlight">\(\left| m-n \right|\)</span> allows to distinguish between short distance and long distance optical paths.</p></li>
 </ul>
 <p>By adequately probing <span class="math notranslate nohighlight">\(\mathbf{T}\)</span>, photos can be acquired, for which certain light paths (e.g., direct, indirect, etc.) have been enhanced, attenuated or even blocked.</p>
+<section id="id3">
+<h5>Let’s visualize this<a class="headerlink" href="#id3" title="Link to this heading">#</a></h5>
+<p><a class="reference external" href="https://s.fhg.de/w-ltm-sandbox">https://s.fhg.de/w-ltm-sandbox</a></p>
+</section>
 <section id="how-to-perform-the-probing">
 <h5>How to perform the probing?<a class="headerlink" href="#how-to-perform-the-probing" title="Link to this heading">#</a></h5>
 <p>Naive idea: To probe <span class="math notranslate nohighlight">\(\mathbf{T}[m,n]\)</span>, illuminate with a single projector pixel <span class="math notranslate nohighlight">\(n\)</span> while reading out only camera pixel <span class="math notranslate nohighlight">\(m\)</span>, repeat for all non-zero elements of the probing matrix <span class="math notranslate nohighlight">\(\boldsymbol{\Pi}\)</span>.</p>
@@ -864,8 +857,8 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <p><span class="math notranslate nohighlight">\(\begin{align} 
    \text{shift}(\mathbf{x}, w) &amp;= \text{shift}\left( (x_1, x_2, \ldots, x_N)\transp , w \right) \\ &amp;= (x_{N-(w-1) \text{ mod }N}, x_{N-(w-2) \text{ mod }N}, \ldots, x_{N-(w-N) \text{ mod }N})\transp \,.
 \end{align}\)</span></p>
-<section id="id3">
-<h5>Example<a class="headerlink" href="#id3" title="Link to this heading">#</a></h5>
+<section id="id4">
+<h5>Example<a class="headerlink" href="#id4" title="Link to this heading">#</a></h5>
 <p>Imaging a test chart in turbid media (milky water) as an example scene for strong local scattering effects.</p>
 <p>Without compensation:</p>
 <img src="figures/4/example_descattering_conventional.svg" style="max-width:30vw"><p>Results for attenuation of local scattering effects:</p>
@@ -1008,7 +1001,7 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#krylov-subspace-methods">Krylov subspace methods</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#from-power-iteration-to-arnoldi">From power iteration to Arnoldi</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#let-s-visualize-this">Let’s visualize this!</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-matrix-vector-multiplication-for-arbitrary-vectors">Optical matrix-vector multiplication for arbitrary vectors</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#symmetry-of-transport-matrix">Symmetry of transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#enforcing-symmetry-for-mathbf-t">Enforcing symmetry for <span class="math notranslate nohighlight">\(\mathbf{T}\)</span></a></li>
@@ -1029,13 +1022,14 @@ Before we introduce the actual algorithms, we cover some prerequisites.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#primal-dual-coding-for-optical-probing">Primal-Dual coding for optical probing</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#probing-the-light-transport-matrix">Probing the light transport matrix</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#example-probing-matrices">Example probing matrices</a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Let’s visualize this</a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#how-to-perform-the-probing">How to perform the probing?</a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-implementation-of-matrix-probing">Optical implementation of matrix probing</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#enhancing-the-direct-component">Enhancing the direct component</a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#attenuation-of-local-scattering">Attenuation of local scattering</a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Example</a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Example</a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#only-indirect-light-transport">Only indirect light transport</a></li>

@@ -2,6 +2,8 @@
 
 [`index.html`](index.html) im Browser öffnen. Der Ordner ist eigenständig und läuft auch per Doppelklick offline. Beim Kopieren alle Begleitdateien im gleichen Ordner behalten. `index.html?view=probing` öffnet direkt die zweite Ansicht.
 
+Englisch ist die Standardsprache. Über **Deutsch** im Kopfbereich oder mit [`?lang=de`](index.html?lang=de) lässt sich das Widget auf Deutsch öffnen. Die Optionen sind kombinierbar, z. B. [`?view=probing&lang=de`](index.html?view=probing&lang=de).
+
 ## 4.1 · Lichttransport
 
 - Unter **Szene und Materialien ansehen** liegt ein hochaufgelöster [Referenzrender mit beschrifteten Materialgruppen](szene.svg), auch separat verwendbar.
