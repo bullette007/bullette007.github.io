@@ -14,6 +14,9 @@ Recordings of the current winter semester 2026 / 2027:
 | 18.11.2026 | [Lecture 3](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_VL03.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_VL_03.pdf) |
 | 18.11.2026 | [Exercise 1](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_EX01.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_EX_01.pdf) |
 | 25.11.2026 | [Lecture 4](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_VL04.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_VL_04.pdf) |
+| 02.12.2026 | [Lecture 5](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_VL05.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_VL_05.pdf) |
+| 02.12.2026 | [Exercise 2](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_EX02.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_EX_02.pdf) |
+| 09.12.2026 | [Lecture 6](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=CompImg_2026_VL06.mp4) | [Notes](https://owncloud.fraunhofer.de/s/oZCrdbUURVfKnYB/download?path=%2F&files=Notes_2026_VL_06.pdf) |
 
 
 Recordings of the winter semester 2025 / 2026 (Please note that the covered topics might change from year to year).:

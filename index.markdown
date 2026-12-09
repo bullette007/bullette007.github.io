@@ -21,7 +21,9 @@ Organizational information:
 * Location: Building 50.34 room -119
 * The current schedule can be found [here](/schedule/)
 * **Again this year:** we will also [stream live via Discord](https://discord.gg/XC4xnsPUj3), so that if you cannot come to the lecture in person, you can stream AND participate from anywhere. On the Discord, you can also ask questions and discuss with us and your peers.
-* Examination: **oral**, please arrange an appointment with me.
+* Examination: **oral**, examination days will be:
+    * March 23rd, 24th, 26th, 30th, 31st.
+    * [Book via this link, opens 90 days in advance](https://bookings.cloud.microsoft/bookwithme/user/53cc80439963431e8085568c8e75ade8@iosb.fraunhofer.de/meetingtype/EbcFMPQdzk-C60CAT674Gg2?bookingcode=dd81f2d4-e404-4f50-8c59-a781eb33b008&anonymous&ismsaljsauthenabled&ep=mlink)
 
 
 
